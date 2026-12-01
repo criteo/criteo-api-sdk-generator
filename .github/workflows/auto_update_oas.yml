@@ -115,7 +115,7 @@ jobs:
     steps:
       - name: Send success notification
         if: needs.update-oas.outputs.has_changes == 'true' && needs.push.result == 'success'
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK }}
           webhook-type: incoming-webhook
@@ -128,7 +128,7 @@ jobs:
 
       - name: Send failure notification
         if: needs.update-oas.result == 'failure' || needs.test-java.result == 'failure' || needs.test-python.result == 'failure' || needs.test-php.result == 'failure' || needs.push.result == 'failure'
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK }}
           webhook-type: incoming-webhook
