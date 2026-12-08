@@ -35,11 +35,10 @@ on:
       runner:
         description: |
           Runner label to run on. Defaults to the Criteo `k8s-full` scale set.
-          PHP needs `criteo-k8s-kata`: the PHP toolchain comes from
-          `php-actions/composer`, which builds and runs a `php:cli-alpine` image,
-          so the job needs a Docker daemon. Only the Kata pool has one (privileged
-          dind sidecar inside the micro-VM); `k8s-full` is plain runc, no daemon.
-          Maximum 1 concurrent Kata runner, so it is slower to queue for.
+          Only override this when a language needs a capability `k8s-full`
+          lacks; the PHP gate needed the Kata pool while it ran through
+          `php-actions/composer`, but it now uses the runner image's own
+          composer and no longer needs a Docker daemon.
         required: false
         type: string
         default: criteo-k8s-full
@@ -79,13 +78,19 @@ jobs:
         with:
           python-version: '3.9'
 
+      # Plain composer from the runner image instead of php-actions/composer.
+      # That action runs composer inside a Docker container and bind-mounts the
+      # workspace into it, which cannot work on a self-hosted runner whose docker
+      # daemon is a sidecar: `-v $GITHUB_WORKSPACE:/app` is resolved on the
+      # daemon's filesystem, where the workspace does not exist, so the container
+      # gets an empty /app and dies with "composer: Permission denied" (exit 126).
+      # It was only ever needed because GitHub-hosted runners have no PHP; our
+      # image ships php-cli + composer + php-curl/xml/mbstring/zip.
       - name: Set up PHP Composer
         if: inputs.language == 'php'
-        uses: php-actions/composer@v6
-        with:
-          version: 2
-          php_version: 8.0
-          command: about
+        run: |
+          php --version
+          composer --version
 
       - name: Install Python dependencies
         if: inputs.language == 'php'
