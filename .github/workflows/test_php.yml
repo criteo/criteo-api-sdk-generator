@@ -25,4 +25,8 @@ jobs:
     uses: ./.github/workflows/_generate_and_test.yml
     with:
       language: php
+      # PHP is generated and tested through Docker (php-actions/composer builds
+      # and runs a php:cli-alpine image), so this gate needs a Docker daemon.
+      # Only the Kata pool provides one (privileged dind inside the micro-VM).
+      runner: criteo-k8s-kata
     secrets: inherit

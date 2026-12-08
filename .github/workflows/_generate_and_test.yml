@@ -32,10 +32,21 @@ on:
         required: false
         type: boolean
         default: false
+      runner:
+        description: |
+          Runner label to run on. Defaults to the Criteo `k8s-full` scale set.
+          PHP needs `criteo-k8s-kata`: the PHP toolchain comes from
+          `php-actions/composer`, which builds and runs a `php:cli-alpine` image,
+          so the job needs a Docker daemon. Only the Kata pool has one (privileged
+          dind sidecar inside the micro-VM); `k8s-full` is plain runc, no daemon.
+          Maximum 1 concurrent Kata runner, so it is slower to queue for.
+        required: false
+        type: string
+        default: criteo-k8s-full
 
 jobs:
   generate-and-test:
-    runs-on: criteo-k8s-full
+    runs-on: ${{ inputs.runner }}
     steps:
       - uses: actions/checkout@v7
 
