@@ -532,6 +532,52 @@ class {{classname}} {{#parentSchema}}extends {{{parent}}}{{/parentSchema}}{{^par
     {
         unset($this->container[$offset]);
     }
+    {{#additionalPropertiesIsAnyType}}
+
+    /**
+     * Additional (undeclared) properties: the schema allows properties beside the declared ones.
+     *
+     * @var mixed[]
+     */
+    protected $additionalProperties = [];
+
+    /**
+     * Gets the additional (undeclared) properties, by name.
+     *
+     * @return mixed[]
+     */
+    public function getAdditionalProperties(): array
+    {
+        return $this->additionalProperties;
+    }
+
+    /**
+     * Gets an additional (undeclared) property.
+     *
+     * @param string $name Name of the property
+     *
+     * @return mixed|null null when the property isn't set
+     */
+    public function getAdditionalProperty(string $name)
+    {
+        return $this->additionalProperties[$name] ?? null;
+    }
+
+    /**
+     * Sets an additional (undeclared) property, replacing any value with the same name.
+     *
+     * @param string $name  Name of the property
+     * @param mixed  $value Value of the property
+     *
+     * @return self
+     */
+    public function setAdditionalProperty(string $name, $value)
+    {
+        $this->additionalProperties[$name] = $value;
+
+        return $this;
+    }
+    {{/additionalPropertiesIsAnyType}}
 
     /**
      * Serializes the object to a value that can be serialized natively by json_encode().

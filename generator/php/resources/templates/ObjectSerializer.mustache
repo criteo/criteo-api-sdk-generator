@@ -94,6 +94,14 @@ class ObjectSerializer
                         $values[$data::attributeMap()[$property]] = self::sanitizeForSerialization($value, $openAPIType, $formats[$property]);
                     }
                 }
+                if (method_exists($data, 'getAdditionalProperties')) {
+                    // Additional (undeclared) properties never replace a declared one
+                    foreach ($data->getAdditionalProperties() as $property => $value) {
+                        if (!array_key_exists($property, $values)) {
+                            $values[$property] = self::sanitizeForSerialization($value);
+                        }
+                    }
+                }
             } else {
                 foreach($data as $property => $value) {
                     $values[$property] = self::sanitizeForSerialization($value);
@@ -535,6 +543,16 @@ class ObjectSerializer
                 if (isset($data->{$instance::attributeMap()[$property]})) {
                     $propertyValue = $data->{$instance::attributeMap()[$property]};
                     $instance->$propertySetter(self::deserialize($propertyValue, $type, null));
+                }
+            }
+
+            if (method_exists($instance, 'setAdditionalProperty')) {
+                // Keep the properties the schema doesn't declare, as plain PHP values (objects become associative arrays)
+                $declaredProperties = array_values($instance::attributeMap());
+                foreach ((array)$data as $property => $value) {
+                    if (!in_array($property, $declaredProperties, true)) {
+                        $instance->setAdditionalProperty($property, json_decode(json_encode($value), true));
+                    }
                 }
             }
             return $instance;
