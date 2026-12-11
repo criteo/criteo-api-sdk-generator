@@ -1,0 +1,148 @@
+<?php
+namespace {{invokerPackage}};
+
+use {{invokerPackage}}\ObjectSerializer;
+use {{invokerPackage}}\Model\AdditionalPropertiesAnyType;
+use {{invokerPackage}}\Model\AdditionalPropertiesForbidden;
+use {{invokerPackage}}\Model\AdditionalPropertiesImplicit;
+use {{invokerPackage}}\Model\AdditionalPropertiesImplicitNested;
+use {{invokerPackage}}\Model\AdditionalPropertiesMaps;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Tests of the additionalProperties cases found in the public specs:
+ * - AdditionalPropertiesImplicit: no keyword, so additional properties are allowed (OpenAPI's default).
+ *   An explicit additionalProperties: true doesn't reach the specs, the aggregation of the contracts drops it.
+ * - AdditionalPropertiesAnyType: additionalProperties: {}, allowed too.
+ * - AdditionalPropertiesForbidden: additionalProperties: false.
+ * - AdditionalPropertiesMaps: properties whose values are maps (additionalProperties set to a schema).
+ * No path of the test-only spec uses these models, so these tests run offline.
+ *
+ * When additional properties are allowed, the SDK must keep them: neither fail nor drop them.
+ */
+class AdditionalPropertiesTest extends TestCase
+{
+    // A response holding, beside the declared "name", properties the model doesn't declare:
+    // the API may add such properties to a response at any time when the model allows additional properties.
+    private const WITH_ADDITIONAL_PROPERTIES_JSON = '{"name":"known","extraString":"value","extraNumber":42,"extraBoolean":true,'
+        . '"extraObject":{"key":"value"},"extraList":[1,2],"extraNull":null}';
+
+    private const MAPS_JSON = '{"stringMap":{"a":"x","b":"y"},'
+        . '"modelMap":{"first":{"value":1},"second":{"value":2,"extra":"kept"}},'
+        . '"arrayMap":{"letters":["a","b"],"empty":[]}}';
+
+    private static function fromJson(string $json, string $class)
+    {
+        // What the API classes do with the JSON of a response
+        return ObjectSerializer::deserialize(json_decode($json), $class, []);
+    }
+
+    private function assertSameJson(string $expected, $model): void
+    {
+        $this->assertEquals(
+            json_decode($expected, true),
+            json_decode(json_encode(ObjectSerializer::sanitizeForSerialization($model)), true)
+        );
+    }
+
+    public function allowedAdditionalPropertiesModels(): array
+    {
+        return [
+            'implicit' => [AdditionalPropertiesImplicit::class],
+            'any type' => [AdditionalPropertiesAnyType::class],
+        ];
+    }
+
+    /**
+     * @dataProvider allowedAdditionalPropertiesModels
+     */
+    public function testAllowedAdditionalPropertiesShouldBeKeptWhenDeserializing(string $class): void
+    {
+        // Act
+        $model = self::fromJson(self::WITH_ADDITIONAL_PROPERTIES_JSON, $class);
+
+        // Assert
+        $this->assertSame('known', $model->getName());
+        $this->assertSame([
+            'extraString' => 'value',
+            'extraNumber' => 42,
+            'extraBoolean' => true,
+            'extraObject' => ['key' => 'value'],
+            'extraList' => [1, 2],
+            'extraNull' => null,
+        ], $model->getAdditionalProperties());
+        $this->assertSame('value', $model->getAdditionalProperty('extraString'));
+        $this->assertNull($model->getAdditionalProperty('missing'));
+    }
+
+    /**
+     * @dataProvider allowedAdditionalPropertiesModels
+     */
+    public function testAllowedAdditionalPropertiesShouldSurviveARoundTrip(string $class): void
+    {
+        // Act
+        $model = self::fromJson(self::WITH_ADDITIONAL_PROPERTIES_JSON, $class);
+
+        // Assert
+        $this->assertSameJson(self::WITH_ADDITIONAL_PROPERTIES_JSON, $model);
+    }
+
+    /**
+     * @dataProvider allowedAdditionalPropertiesModels
+     */
+    public function testAdditionalPropertiesSetByTheCallerShouldBeSerialized(string $class): void
+    {
+        // Arrange
+        $model = new $class(['name' => 'known']);
+        $model->setAdditionalProperty('extraString', 'value');
+        $model->setAdditionalProperty('extraList', ['a', 'b']);
+
+        // Act & Assert
+        $this->assertSameJson('{"name":"known","extraString":"value","extraList":["a","b"]}', $model);
+    }
+
+    public function testImplicitAdditionalPropertiesShouldBeKeptInANestedModel(): void
+    {
+        // Act
+        $model = self::fromJson('{"name":"known","nested":{"value":1,"extra":"kept"}}', AdditionalPropertiesImplicit::class);
+
+        // Assert
+        $this->assertInstanceOf(AdditionalPropertiesImplicitNested::class, $model->getNested());
+        $this->assertSame(1, $model->getNested()->getValue());
+        $this->assertSame('kept', $model->getNested()->getAdditionalProperty('extra'));
+    }
+
+    public function testForbiddenAdditionalPropertiesShouldBeDiscarded(): void
+    {
+        // PHP is lenient: it drops the additional properties of a model that forbids them, instead of failing
+        // Act
+        $model = self::fromJson(self::WITH_ADDITIONAL_PROPERTIES_JSON, AdditionalPropertiesForbidden::class);
+
+        // Assert
+        $this->assertSame('known', $model->getName());
+        $this->assertFalse(method_exists($model, 'getAdditionalProperties'));
+        $this->assertSameJson('{"name":"known"}', $model);
+    }
+
+    public function testMapsShouldBeDeserialized(): void
+    {
+        // Act
+        $model = self::fromJson(self::MAPS_JSON, AdditionalPropertiesMaps::class);
+
+        // Assert
+        $this->assertSame(['a' => 'x', 'b' => 'y'], $model->getStringMap());
+        $this->assertInstanceOf(AdditionalPropertiesImplicitNested::class, $model->getModelMap()['first']);
+        $this->assertSame(1, $model->getModelMap()['first']->getValue());
+        $this->assertSame('kept', $model->getModelMap()['second']->getAdditionalProperty('extra'));
+        $this->assertSame(['letters' => ['a', 'b'], 'empty' => []], $model->getArrayMap());
+    }
+
+    public function testMapsShouldSurviveARoundTrip(): void
+    {
+        // Act
+        $model = self::fromJson(self::MAPS_JSON, AdditionalPropertiesMaps::class);
+
+        // Assert
+        $this->assertSameJson(self::MAPS_JSON, $model);
+    }
+}

@@ -313,8 +313,8 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     }{{#hasVars}}
     {{classname}} {{classVarName}} = ({{classname}}) o;
     return {{#vars}}{{#vendorExtensions.x-is-jackson-optional-nullable}}equalsNullable(this.{{name}}, {{classVarName}}.{{name}}){{/vendorExtensions.x-is-jackson-optional-nullable}}{{^vendorExtensions.x-is-jackson-optional-nullable}}{{#isByteArray}}Arrays{{/isByteArray}}{{^isByteArray}}Objects{{/isByteArray}}.equals(this.{{name}}, {{classVarName}}.{{name}}){{/vendorExtensions.x-is-jackson-optional-nullable}}{{^-last}} &&
-        {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}{{^parentModel.isAdditionalPropertiesTrue}}&&
-        Objects.equals(this.additionalProperties, {{classVarName}}.additionalProperties){{/parentModel.isAdditionalPropertiesTrue}}{{/isAdditionalPropertiesTrue}}{{#parent}} &&
+        {{/-last}}{{/vars}}{{#additionalPropertiesIsAnyType}}{{^parentModel.additionalPropertiesIsAnyType}}&&
+        Objects.equals(this.additionalProperties, {{classVarName}}.additionalProperties){{/parentModel.additionalPropertiesIsAnyType}}{{/additionalPropertiesIsAnyType}}{{#parent}} &&
         super.equals(o){{/parent}};{{/hasVars}}{{^hasVars}}
     return {{#parent}}super.equals(o){{/parent}}{{^parent}}true{{/parent}};{{/hasVars}}
   {{/useReflectionEqualsHashCode}}
@@ -330,7 +330,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     return HashCodeBuilder.reflectionHashCode(this);
   {{/useReflectionEqualsHashCode}}
   {{^useReflectionEqualsHashCode}}
-    return Objects.hash({{#vars}}{{#vendorExtensions.x-is-jackson-optional-nullable}}hashCodeNullable({{name}}){{/vendorExtensions.x-is-jackson-optional-nullable}}{{^vendorExtensions.x-is-jackson-optional-nullable}}{{^isByteArray}}{{name}}{{/isByteArray}}{{#isByteArray}}Arrays.hashCode({{name}}){{/isByteArray}}{{/vendorExtensions.x-is-jackson-optional-nullable}}{{^-last}}, {{/-last}}{{/vars}}{{#parent}}{{#hasVars}}, {{/hasVars}}super.hashCode(){{/parent}}{{#isAdditionalPropertiesTrue}}{{^parentModel.isAdditionalPropertiesTrue}}{{#hasVars}}, {{/hasVars}}{{^hasVars}}{{#parent}}, {{/parent}}{{/hasVars}}additionalProperties{{/parentModel.isAdditionalPropertiesTrue}}{{/isAdditionalPropertiesTrue}});
+    return Objects.hash({{#vars}}{{#vendorExtensions.x-is-jackson-optional-nullable}}hashCodeNullable({{name}}){{/vendorExtensions.x-is-jackson-optional-nullable}}{{^vendorExtensions.x-is-jackson-optional-nullable}}{{^isByteArray}}{{name}}{{/isByteArray}}{{#isByteArray}}Arrays.hashCode({{name}}){{/isByteArray}}{{/vendorExtensions.x-is-jackson-optional-nullable}}{{^-last}}, {{/-last}}{{/vars}}{{#parent}}{{#hasVars}}, {{/hasVars}}super.hashCode(){{/parent}}{{#additionalPropertiesIsAnyType}}{{^parentModel.additionalPropertiesIsAnyType}}{{#hasVars}}, {{/hasVars}}{{^hasVars}}{{#parent}}, {{/parent}}{{/hasVars}}additionalProperties{{/parentModel.additionalPropertiesIsAnyType}}{{/additionalPropertiesIsAnyType}});
   {{/useReflectionEqualsHashCode}}
   }{{#vendorExtensions.x-jackson-optional-nullable-helpers}}
 
@@ -351,11 +351,11 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     {{#vars}}
     sb.append("    {{name}}: ").append(toIndentedString({{name}})).append("\n");
     {{/vars}}
-{{#isAdditionalPropertiesTrue}}
-{{^parentModel.isAdditionalPropertiesTrue}}
+{{#additionalPropertiesIsAnyType}}
+{{^parentModel.additionalPropertiesIsAnyType}}
     sb.append("    additionalProperties: ").append(toIndentedString(additionalProperties)).append("\n");
-{{/parentModel.isAdditionalPropertiesTrue}}
-{{/isAdditionalPropertiesTrue}}
+{{/parentModel.additionalPropertiesIsAnyType}}
+{{/additionalPropertiesIsAnyType}}
     sb.append("}");
     return sb.toString();
   }
@@ -467,7 +467,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
         }
       }
       {{^hasChildren}}
-      {{^isAdditionalPropertiesTrue}}
+      {{^additionalPropertiesIsAnyType}}
 
       Set<Entry<String, JsonElement>> entries = jsonObj.entrySet();
       // check to see if the JSON string contains additional fields
@@ -476,7 +476,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
           throw new IllegalArgumentException(String.format("The field `%s` in the JSON string is not defined in the `{{classname}}` properties. JSON: %s", entry.getKey(), jsonObj.toString()));
         }
       }
-      {{/isAdditionalPropertiesTrue}}
+      {{/additionalPropertiesIsAnyType}}
       {{#requiredVars}}
       {{#-first}}
 
@@ -594,7 +594,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
            @Override
            public void write(JsonWriter out, {{classname}} value) throws IOException {
              JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
-             {{#isAdditionalPropertiesTrue}}
+             {{#additionalPropertiesIsAnyType}}
              obj.remove("additionalProperties");
              // serialize additional properties
              if (value.getAdditionalProperties() != null) {
@@ -608,11 +608,12 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
                  else if (entry.getValue() instanceof Character)
                    obj.addProperty(entry.getKey(), (Character) entry.getValue());
                  else {
-                   obj.add(entry.getKey(), gson.toJsonTree(entry.getValue()).getAsJsonObject());
+                   // Not getAsJsonObject(): the value may be a list or null as well as an object
+                   obj.add(entry.getKey(), gson.toJsonTree(entry.getValue()));
                  }
                }
              }
-             {{/isAdditionalPropertiesTrue}}
+             {{/additionalPropertiesIsAnyType}}
              elementAdapter.write(out, obj);
            }
 
@@ -620,7 +621,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
            public {{classname}} read(JsonReader in) throws IOException {
              JsonObject jsonObj = elementAdapter.read(in).getAsJsonObject();
              validateJsonObject(jsonObj);
-             {{#isAdditionalPropertiesTrue}}
+             {{#additionalPropertiesIsAnyType}}
              // store additional fields in the deserialized instance
              {{classname}} instance = thisAdapter.fromJsonTree(jsonObj);
              for (Map.Entry<String, JsonElement> entry : jsonObj.entrySet()) {
@@ -642,10 +643,10 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
                }
              }
              return instance;
-             {{/isAdditionalPropertiesTrue}}
-             {{^isAdditionalPropertiesTrue}}
+             {{/additionalPropertiesIsAnyType}}
+             {{^additionalPropertiesIsAnyType}}
              return thisAdapter.fromJsonTree(jsonObj);
-             {{/isAdditionalPropertiesTrue}}
+             {{/additionalPropertiesIsAnyType}}
            }
 
        }.nullSafe();
