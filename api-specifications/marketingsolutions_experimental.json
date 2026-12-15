@@ -17,7 +17,7 @@
           "Reco"
         ],
         "summary": "/experimental/ads/{ad-id}/product-filter",
-        "description": "Disable product filtering for a given ad",
+        "description": "Disable product filtering for an ad\n<br />\nDisable product filtering for a given ad",
         "operationId": "DisableProductFiltering",
         "parameters": [
           {
@@ -55,7 +55,7 @@
           "Reco"
         ],
         "summary": "/experimental/ads/{ad-id}/product-filter",
-        "description": "Fetch product filtering configuration for a given ad",
+        "description": "Get product filtering for an ad\n<br />\nFetch product filtering configuration for a given ad",
         "operationId": "FetchProductFilteringConfig",
         "parameters": [
           {
@@ -93,7 +93,7 @@
           "Reco"
         ],
         "summary": "/experimental/ads/{ad-id}/product-filter",
-        "description": "Enable product filtering for a given ad",
+        "description": "Enable product filtering for an ad\n<br />\nEnable product filtering for a given ad",
         "operationId": "EnableProductFiltering",
         "parameters": [
           {
@@ -571,7 +571,7 @@
           "Creative"
         ],
         "summary": "/experimental/advertisers/{advertiser-id}/coupons/{id}",
-        "description": "Changes when a coupon runs; only the start and end dates can be edited, and the start date must come\r\nbefore the end date. The coupon must still be a draft or live coupon that is not yet delivering.",
+        "description": "Changes when a coupon runs; only the start and end dates can be edited, and the start date must come\r\nbefore the end date. The coupon must still be a draft or live coupon that is not yet delivering. The AI generation declaration of the coupon is kept.",
         "operationId": "EditAdvertiserCoupon",
         "parameters": [
           {
@@ -1985,7 +1985,7 @@
           "Creative"
         ],
         "summary": "/experimental/creatives/{id}",
-        "description": "Replaces the attributes of one creative: any attribute left out is cleared, so read the creative\r\nfirst and send it back with your changes applied. The format must be the creative's existing format\r\nand the dataset must stay the one it already belongs to; neither can be changed here. A creative\r\nthat is being deployed, archived or deleted cannot be edited.",
+        "description": "Replaces the attributes of one creative: any attribute left out is cleared, so read the creative\r\nfirst and send it back with your changes applied. The format must be the creative's existing format\r\nand the dataset must stay the one it already belongs to; neither can be changed here. A creative\r\nthat is being deployed, archived or deleted cannot be edited. The assets are created again from the payload, as on creation, so the AI generation\r\ndeclaration of each asset is resolved the same way as on creation. Showcase branding images are the exception:\r\nwhen none are sent, the current ones are kept together with their declaration.",
         "operationId": "EditCreative",
         "parameters": [
           {
@@ -2088,7 +2088,7 @@
         "security": [
           {
             "oauth": [
-              "MarketingSolutions_Creative_Manage"
+              "MarketingSolutions_Creative_Read"
             ]
           }
         ]
@@ -2229,14 +2229,14 @@
           "Campaign"
         ],
         "summary": "/experimental/marketing-solutions/ad-sets",
-        "description": "Patch a list of AdSets.",
+        "description": "Patch a list of ad sets: name, scheduling, bidding, targeting, budget, scheduled budgets and attribution configuration.\r\nOmitted attributes are left unchanged. Each ad set is patched independently: some can succeed while others fail.\r\nServer-to-server trackings of app retargeting ad sets cannot be patched with this endpoint.",
         "operationId": "PatchAdSets",
         "requestBody": {
-          "description": "List of adsets to patch.",
+          "description": "List of ad sets to patch.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RequestsPatchAdSetV26Q1"
+                "$ref": "#/components/schemas/RequestsPatchAdSetV27Q1"
               }
             }
           },
@@ -2245,11 +2245,11 @@
         },
         "responses": {
           "200": {
-            "description": "Patched attributes for adSets specified in the request.",
+            "description": "Patched ad sets and errors / warnings by ad set.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResponsesAdSetIdV26Q1"
+                  "$ref": "#/components/schemas/IdAdSetV27Q1ListResponse"
                 }
               }
             }
@@ -2275,7 +2275,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateAdSetV26Q1Request"
+                "$ref": "#/components/schemas/CreateAdSetV27Q1Request"
               }
             }
           },
@@ -2288,7 +2288,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResponseReadAdSetV26Q1"
+                  "$ref": "#/components/schemas/AdSetV27Q1Response"
                 }
               }
             }
@@ -2309,7 +2309,7 @@
           "Campaign"
         ],
         "summary": "/experimental/marketing-solutions/ad-sets/{ad-set-id}",
-        "description": "Get the data for the specified ad set",
+        "description": "Get the data for the specified ad set.",
         "operationId": "GetAdSet",
         "parameters": [
           {
@@ -2328,7 +2328,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResponseReadAdSetV26Q1"
+                  "$ref": "#/components/schemas/AdSetV27Q1Response"
                 }
               }
             }
@@ -2575,19 +2575,19 @@
         ]
       }
     },
-    "/experimental/marketing-solutions/ad-sets/{ad-set-id}/targeting/deal-ids": {
+    "/experimental/marketing-solutions/ad-sets/{ad-set-id}/server-to-server-trackings": {
       "get": {
         "tags": [
           "Campaign"
         ],
-        "summary": "/experimental/marketing-solutions/ad-sets/{ad-set-id}/targeting/deal-ids",
-        "description": "Get the Deal Id Targeting configuration for the ad set whose id is specified",
-        "operationId": "GetAdSetTargetingDealIds",
+        "summary": "/experimental/marketing-solutions/ad-sets/{ad-set-id}/server-to-server-trackings",
+        "description": "Get the server-to-server (MMP) trackings of the specified ad set: each tracking URL with the environments it applies to.\r\n            \r\nServer-to-server trackings only apply to app retargeting ad sets. For any other ad set, the trackings are null\r\nand a warning is returned. An app retargeting ad set without trackings returns an empty list.",
+        "operationId": "GetAdSetServerToServerTrackings",
         "parameters": [
           {
             "name": "ad-set-id",
             "in": "path",
-            "description": "Id of the Ad Set",
+            "description": "Id of the ad set",
             "required": true,
             "schema": {
               "type": "string"
@@ -2596,7 +2596,47 @@
         ],
         "responses": {
           "200": {
-            "description": "the Deal Id Targeting configuration",
+            "description": "Server-to-server trackings of the ad set. Null with a warning when the ad set is not app retargeting.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdSetServerToServerTrackingsV27Q1Response"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "MarketingSolutions_Campaign_Read"
+            ]
+          }
+        ]
+      }
+    },
+    "/experimental/marketing-solutions/ad-sets/{ad-set-id}/targeting/deal-ids": {
+      "get": {
+        "tags": [
+          "Campaign"
+        ],
+        "summary": "/experimental/marketing-solutions/ad-sets/{ad-set-id}/targeting/deal-ids",
+        "description": "Get the deal id targeting of an ad set\n<br />\nReturns the deal id targeting of the ad set.",
+        "operationId": "GetAdSetTargetingDealIds",
+        "parameters": [
+          {
+            "name": "ad-set-id",
+            "in": "path",
+            "description": "Id of the ad set.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deal id targeting of the ad set.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2619,13 +2659,13 @@
           "Campaign"
         ],
         "summary": "/experimental/marketing-solutions/ad-sets/{ad-set-id}/targeting/deal-ids",
-        "description": "Set the Deal Id Targeting configuration for the ad set whose id is specified",
+        "description": "Set the deal id targeting of an ad set\n<br />\nSets the deal id targeting of the ad set. Returns any errors or warnings raised while doing so.",
         "operationId": "SetAdSetTargetingDealIds",
         "parameters": [
           {
             "name": "ad-set-id",
             "in": "path",
-            "description": "Id of the Ad Set",
+            "description": "Id of the ad set.",
             "required": true,
             "schema": {
               "type": "string"
@@ -2633,7 +2673,7 @@
           }
         ],
         "requestBody": {
-          "description": "the new Deal Id Targeting configuration",
+          "description": "The deal id targeting to set.",
           "content": {
             "application/json": {
               "schema": {
@@ -2646,7 +2686,7 @@
         },
         "responses": {
           "200": {
-            "description": "the errors/warnings if any",
+            "description": "The outcome of the operation, with any errors or warnings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2671,13 +2711,13 @@
           "Campaign"
         ],
         "summary": "/experimental/marketing-solutions/ad-sets/{ad-set-id}/targeting/deal-ids/disable",
-        "description": "Disable the Deal Id Targeting configuration for the ad set whose id is specified",
+        "description": "Disable the deal id targeting of an ad set\n<br />\nDisables the deal id targeting of the ad set.",
         "operationId": "DisableAdSetTargetingDealIds",
         "parameters": [
           {
             "name": "ad-set-id",
             "in": "path",
-            "description": "Id of the Ad Set",
+            "description": "Id of the ad set.",
             "required": true,
             "schema": {
               "type": "string"
@@ -2686,7 +2726,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the errors/warnings if any",
+            "description": "The outcome of the operation, with any errors or warnings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2711,13 +2751,13 @@
           "Campaign"
         ],
         "summary": "/experimental/marketing-solutions/ad-sets/{ad-set-id}/targeting/video-positioning",
-        "description": "Get the Video Positioning Targeting configuration for the ad set whose id is specified",
+        "description": "Get the video positioning targeting of an ad set\n<br />\nReturns the video positioning targeting of the ad set.",
         "operationId": "GetAdSetTargetingVideoPositioning",
         "parameters": [
           {
             "name": "ad-set-id",
             "in": "path",
-            "description": "Id of the Ad Set",
+            "description": "Id of the ad set.",
             "required": true,
             "schema": {
               "type": "string"
@@ -2726,7 +2766,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the Video Positioning Targeting configuration",
+            "description": "The video positioning targeting of the ad set.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2749,13 +2789,13 @@
           "Campaign"
         ],
         "summary": "/experimental/marketing-solutions/ad-sets/{ad-set-id}/targeting/video-positioning",
-        "description": "Set the Video Positioning Targeting configuration for the ad set whose id is specified",
+        "description": "Set the video positioning targeting of an ad set\n<br />\nSets the video positioning targeting of the ad set. Returns any errors or warnings raised while doing so.",
         "operationId": "SetAdSetTargetingVideoPositioning",
         "parameters": [
           {
             "name": "ad-set-id",
             "in": "path",
-            "description": "Id of the Ad Set",
+            "description": "Id of the ad set.",
             "required": true,
             "schema": {
               "type": "string"
@@ -2763,7 +2803,7 @@
           }
         ],
         "requestBody": {
-          "description": "the new Video Positioning Targeting configuration",
+          "description": "The video positioning targeting to set.",
           "content": {
             "application/json": {
               "schema": {
@@ -2776,7 +2816,7 @@
         },
         "responses": {
           "200": {
-            "description": "the errors/warnings if any",
+            "description": "The outcome of the operation, with any errors or warnings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2801,13 +2841,13 @@
           "Campaign"
         ],
         "summary": "/experimental/marketing-solutions/ad-sets/{ad-set-id}/targeting/video-positioning/disable",
-        "description": "Disable the Video Positioning Targeting configuration for the ad set whose id is specified",
+        "description": "Disable the video positioning targeting of an ad set\n<br />\nDisables the video positioning targeting of the ad set.",
         "operationId": "DisableAdSetTargetingVideoPositioning",
         "parameters": [
           {
             "name": "ad-set-id",
             "in": "path",
-            "description": "Id of the Ad Set",
+            "description": "Id of the ad set.",
             "required": true,
             "schema": {
               "type": "string"
@@ -2816,7 +2856,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the errors/warnings if any",
+            "description": "The outcome of the operation, with any errors or warnings.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2859,7 +2899,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResponsesReadAdSetV27Q1"
+                  "$ref": "#/components/schemas/AdSetV27Q1ListResponse"
                 }
               }
             }
@@ -2960,11 +3000,11 @@
           "Campaign"
         ],
         "summary": "/experimental/marketing-solutions/ad-sets/targeting/supply-vendors",
-        "description": "Fetch the list of available supply vendors for any Ad Set targetings",
+        "description": "List the available supply vendors\n<br />\nReturns the supply vendors available for the targeting of ad sets.",
         "operationId": "GetSupplyVendorList",
         "responses": {
           "200": {
-            "description": "the errors/warnings if any",
+            "description": "The available supply vendors.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3113,7 +3153,7 @@
           "Reco"
         ],
         "summary": "/experimental/marketing-solutions/ads/{ad-id}/product-boost",
-        "description": "Fetch all boosting associations and configurations",
+        "description": "List product boosts for an ad\n<br />\nFetch all boosting associations and configurations",
         "operationId": "FetchBoostedAdAssociations",
         "parameters": [
           {
@@ -3153,7 +3193,7 @@
           "Reco"
         ],
         "summary": "/experimental/marketing-solutions/ads/{ad-id}/product-boost/{product-set-id}",
-        "description": "Delete association and configuration.",
+        "description": "Delete a product boost for an ad\n<br />\nDelete association and configuration.",
         "operationId": "DeleteBoostedAdAssociation",
         "parameters": [
           {
@@ -3200,7 +3240,7 @@
           "Reco"
         ],
         "summary": "/experimental/marketing-solutions/ads/{ad-id}/product-boost/{product-set-id}",
-        "description": "Fetch boosting association and configuration",
+        "description": "Get a product boost for an ad\n<br />\nFetch boosting association and configuration",
         "operationId": "FetchBoostedAdAssociation",
         "parameters": [
           {
@@ -3247,7 +3287,7 @@
           "Reco"
         ],
         "summary": "/experimental/marketing-solutions/ads/{ad-id}/product-boost/{product-set-id}",
-        "description": "Create or update product boosting configuration",
+        "description": "Create or update a product boost for an ad\n<br />\nCreate or update product boosting configuration",
         "operationId": "CreateBoostedAdAssociation",
         "parameters": [
           {
@@ -3319,11 +3359,11 @@
         "description": "Updates the properties of all segments with a valid configuration, and returns their IDs. For those that cannot be updated, one or multiple errors are returned.",
         "operationId": "UpdateAudienceSegments",
         "requestBody": {
-          "description": "Segment Update request",
+          "description": "Segment update request.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AudienceSegmentBulkUpdateInputV1"
+                "$ref": "#/components/schemas/UpdateAudienceSegmentV2ListRequest"
               }
             }
           },
@@ -3336,7 +3376,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AudienceSegmentEntityV1ListResponse"
+                  "$ref": "#/components/schemas/AudienceSegmentEntityV2ListResponse"
                 }
               }
             }
@@ -3569,7 +3609,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AudienceSegmentBulkCreateInputV1"
+                "$ref": "#/components/schemas/CreateAudienceSegmentV2ListRequest"
               }
             }
           },
@@ -3582,7 +3622,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AudienceSegmentEntityV1ListResponse"
+                  "$ref": "#/components/schemas/AudienceSegmentEntityV2ListResponse"
                 }
               }
             }
@@ -3791,11 +3831,8 @@
             "in": "query",
             "description": "The number of elements to be returned. The default is 50 and the maximum is 100.",
             "schema": {
-              "maximum": 100,
-              "minimum": 0,
               "type": "integer",
-              "format": "int32",
-              "default": 50
+              "format": "int32"
             }
           },
           {
@@ -3804,8 +3841,7 @@
             "description": "The (zero-based) offset into the collection. The default is 0.",
             "schema": {
               "type": "integer",
-              "format": "int32",
-              "default": 0
+              "format": "int32"
             }
           }
         ],
@@ -3814,7 +3850,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AudienceSegmentSearchInputV1"
+                "$ref": "#/components/schemas/SearchAudienceSegmentV2Request"
               }
             }
           },
@@ -3827,7 +3863,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AudienceSegmentEntityV1AudienceSegmentSearchMetadataV1ListResponse"
+                  "$ref": "#/components/schemas/AudienceSegmentEntityV2AudienceSegmentSearchMetadataV1ListResponse"
                 }
               }
             }
@@ -4254,7 +4290,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PatchResultCampaignV27Q1ListResponse"
+                  "$ref": "#/components/schemas/IdCampaignV27Q1ListResponse"
                 }
               }
             }
@@ -4496,7 +4532,7 @@
           "Reco"
         ],
         "summary": "/experimental/marketing-solutions/dataset/{dataset-id}/product-boost",
-        "description": "Fetch boosting association and configuration for a given partner",
+        "description": "List product boosts for a dataset\n<br />\nFetch boosting association and configuration for a given partner",
         "operationId": "FetchBoostedAdAssociationByPartnerId",
         "parameters": [
           {
@@ -4816,7 +4852,7 @@
     "/experimental/marketing-solutions/marketplace-performance-outcomes/stats/report": {
       "post": {
         "tags": [
-          "Campaign"
+          "Analytics"
         ],
         "summary": "/experimental/marketing-solutions/marketplace-performance-outcomes/stats/report",
         "description": "Generates a seller performance report synchronously and returns the report data directly in the response payload.",
@@ -4853,7 +4889,7 @@
         "security": [
           {
             "oauth": [
-              "MarketingSolutions_Campaign_Read"
+              "MarketingSolutions_Analytics_Read"
             ]
           }
         ]
@@ -5047,7 +5083,7 @@
           "Reco"
         ],
         "summary": "/experimental/product-sets",
-        "description": "Create a new product set",
+        "description": "Create a product set\n<br />\nCreate a new product set",
         "operationId": "CreateProductSet",
         "requestBody": {
           "content": {
@@ -5087,7 +5123,7 @@
           "Reco"
         ],
         "summary": "/experimental/product-sets/{product-set-id}",
-        "description": "Remove a product set",
+        "description": "Delete a product set\n<br />\nRemove a product set",
         "operationId": "RemoveProductSet",
         "parameters": [
           {
@@ -5125,7 +5161,7 @@
           "Reco"
         ],
         "summary": "/experimental/product-sets/{product-set-id}",
-        "description": "Fetch an existing product set",
+        "description": "Get a product set\n<br />\nFetch an existing product set",
         "operationId": "FetchProductSet",
         "parameters": [
           {
@@ -5163,7 +5199,7 @@
           "Reco"
         ],
         "summary": "/experimental/product-sets/{product-set-id}",
-        "description": "Patch an existing product set",
+        "description": "Update a product set\n<br />\nPatch an existing product set",
         "operationId": "PatchProductSet",
         "parameters": [
           {
@@ -5214,7 +5250,7 @@
           "Reco"
         ],
         "summary": "/experimental/product-sets/{product-set-id}/product-filters",
-        "description": "Fetch product filtering usages for a given product set",
+        "description": "List ads filtered by a product set\n<br />\nFetch product filtering usages for a given product set",
         "operationId": "FetchProductFilteringUsages",
         "parameters": [
           {
@@ -5254,7 +5290,7 @@
           "Reco"
         ],
         "summary": "/experimental/product-sets/dataset/{dataset-id}",
-        "description": "Fetch product sets of a given dataset",
+        "description": "List product sets for a dataset\n<br />\nFetch product sets of a given dataset",
         "operationId": "FetchProductSets",
         "parameters": [
           {
@@ -5294,7 +5330,7 @@
           "OnSiteRecommendation"
         ],
         "summary": "/experimental/recommendation/search",
-        "description": "Retrieves a list of products recommended for the given user. This end point can either rely on a Criteo UserId, or a list of user events to perform the recommendation",
+        "description": "Get product recommendations for a user\n<br />\nRetrieves a list of products recommended for the given user based on a Criteo UserId or equivalent identification.",
         "operationId": "SearchRecommendedProducts",
         "requestBody": {
           "content": {
@@ -5333,7 +5369,7 @@
           "OnSiteRecommendation"
         ],
         "summary": "/experimental/recommendation/search-conversational",
-        "description": "Retrieves a list of products recommended for the given user based on a conversation between a user and a partner's agent",
+        "description": "Get product recommendations from a conversation\n<br />\nRetrieves a list of products recommended for the given user based on a conversation between a user and a partner's agent",
         "operationId": "SearchRecommendedProductsConversational",
         "requestBody": {
           "content": {
@@ -6526,6 +6562,13 @@
             },
             "description": "Multiple videos potentially in different shapes, each video is a base-64 encoded string.",
             "nullable": true
+          },
+          "videoGenerationMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenerationMethod"
+            },
+            "description": "Optional declarations parallel to videoBase64Strings. When non-empty, the array must have the same length.\r\nEvery file is verified by its content credentials (C2PA): an AI claim found there replaces the declared\r\naiGenerated and aiModified and is stored with declaredBy c2pa. Without an AI claim the declaration is stored\r\nwith declaredBy selfDeclared, and an omitted entry is stored as not AI."
           }
         },
         "description": "The attributes specific to create or update an Adaptive creative"
@@ -6612,6 +6655,10 @@
             "type": "string",
             "description": "The name of the Category to which the Category Bid has been applied.",
             "nullable": true
+          },
+          "id": {
+            "type": "string",
+            "nullable": true
           }
         },
         "description": "Category Bid information about a Category for a given Ad Set.",
@@ -6665,55 +6712,6 @@
           }
         },
         "description": "Data model for a Resource"
-      },
-      "AdSetDeliveryLimitationsV26Q1": {
-        "type": "object",
-        "properties": {
-          "devices": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "other",
-                "desktop",
-                "mobile",
-                "tablet"
-              ],
-              "type": "string",
-              "description": "Targeted device type.\r\n            \r\nPossible values:\r\n- other\r\n- desktop\r\n- mobile\r\n- tablet"
-            },
-            "description": "List of devices which the ad set should target.\r\n            \r\nNo limitation if the list is empty.",
-            "nullable": true
-          },
-          "environments": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "web",
-                "inApp"
-              ],
-              "type": "string",
-              "description": "Targeted environment type.\r\n            \r\nNote: this is very different from AdSetDestinationEnvironment: this parameter defines a delivery limitation,\r\nnot an impression's destination.\r\n            \r\nPossible values:\r\n- web\r\n- inApp"
-            },
-            "description": "List of environments which the ad set should target.\r\n            \r\nNo limitation if the list is empty.",
-            "nullable": true
-          },
-          "operatingSystems": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "android",
-                "ios",
-                "unknown"
-              ],
-              "type": "string",
-              "description": "Targeted operating system.\r\n            \r\nPossible values:\r\n- android\r\n- ios\r\n- unknown"
-            },
-            "description": "List of operating systems which the ad set should target.\r\n            \r\nNo limitation if the list is empty.",
-            "nullable": true
-          }
-        },
-        "description": "Delivery limitations for an ad set.",
-        "nullable": true
       },
       "AdSetDeliveryLimitationsV27Q1": {
         "type": "object",
@@ -6777,6 +6775,10 @@
             "description": "The Display Multiplier applied to the given Category associated to an Ad Set.",
             "format": "double",
             "nullable": true
+          },
+          "id": {
+            "type": "string",
+            "nullable": true
           }
         },
         "description": "Display Multiplier information about a Category for a given Ad Set.",
@@ -6831,30 +6833,6 @@
         },
         "description": "Data model for a Resource"
       },
-      "AdSetFrequencyCappingV26Q1": {
-        "type": "object",
-        "properties": {
-          "frequency": {
-            "enum": [
-              "hourly",
-              "daily",
-              "lifetime",
-              "advanced"
-            ],
-            "type": "string",
-            "description": "Period on which impression limitation is calculated.\r\n            \r\nPossible values:\r\n- hourly\r\n- daily\r\n- lifetime\r\n- advanced",
-            "nullable": true
-          },
-          "maximumImpressions": {
-            "type": "integer",
-            "description": "Maximum impressions for the specified period.",
-            "format": "int32",
-            "nullable": true
-          }
-        },
-        "description": "Ad set frequency capping.\r\n            \r\nSettings that can limit the number of impression by viewer and by period.",
-        "nullable": true
-      },
       "AdSetFrequencyCappingV27Q1": {
         "type": "object",
         "properties": {
@@ -6876,22 +6854,6 @@
         },
         "description": "Ad set frequency capping.\r\n            \r\nSettings that can limit the number of impression by viewer and by period."
       },
-      "AdSetGeoLocationV26Q1": {
-        "type": "object",
-        "properties": {
-          "countries": {
-            "$ref": "#/components/schemas/NillableAdSetTargetingRuleV26Q1"
-          },
-          "subdivisions": {
-            "$ref": "#/components/schemas/NillableAdSetTargetingRuleV26Q1"
-          },
-          "zipCodes": {
-            "$ref": "#/components/schemas/NillableAdSetTargetingRuleV26Q1"
-          }
-        },
-        "description": "Ad set geolocation options.",
-        "nullable": true
-      },
       "AdSetGeoLocationV27Q1": {
         "type": "object",
         "properties": {
@@ -6908,7 +6870,7 @@
         "description": "Ad set geolocation options.",
         "nullable": true
       },
-      "AdSetIdV26Q1": {
+      "AdSetId": {
         "type": "object",
         "description": "ad set id model",
         "nullable": true
@@ -6962,10 +6924,11 @@
                 "Budget",
                 "MediaType",
                 "VideoChannel",
-                "AttributionConfiguration"
+                "AttributionConfiguration",
+                "AdSetType"
               ],
               "type": "string",
-              "description": "Fields that can be projected when searching ad sets.\r\n            \r\nPossible values:\r\n- Name\r\n- AdvertiserId\r\n- DatasetId\r\n- CampaignId\r\n- DestinationEnvironment\r\n- Objective\r\n- Schedule\r\n- Bidding\r\n- Targeting\r\n- Budget\r\n- MediaType\r\n- VideoChannel\r\n- AttributionConfiguration"
+              "description": "Fields that can be projected when searching ad sets.\r\n            \r\nPossible values:\r\n- Name\r\n- AdvertiserId\r\n- DatasetId\r\n- CampaignId\r\n- DestinationEnvironment\r\n- Objective\r\n- Schedule\r\n- Bidding\r\n- Targeting\r\n- Budget\r\n- MediaType\r\n- VideoChannel\r\n- AttributionConfiguration\r\n- AdSetType"
             },
             "description": "List of fields to include in the response. If null or omitted, all fields are returned.\r\nWhen only a subset of fields is projected, non-projected fields will have default values (e.g. null, 0, or enum defaults) which may not reflect the actual ad set state. Do not interpret non-projected fields as meaningful data.",
             "nullable": true
@@ -6997,27 +6960,99 @@
           }
         }
       },
+      "AdSetServerToServerTrackingsV27Q1": {
+        "type": "object",
+        "properties": {
+          "serverToServerTrackings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServerToServerTrackingV27Q1"
+            },
+            "description": "Server-to-server trackings of the ad set. Empty for an app retargeting ad set without trackings,\r\nnull for an ad set that is not app retargeting, which has no trackings.",
+            "nullable": true
+          }
+        },
+        "description": "Server-to-server trackings of an ad set. The {id} field is the ad set id.",
+        "nullable": true
+      },
+      "AdSetServerToServerTrackingsV27Q1ReadResource": {
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/AdSetServerToServerTrackingsV27Q1"
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of the entity",
+            "nullable": true,
+            "readOnly": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "AdSetServerToServerTrackings"
+          }
+        },
+        "description": "read model data for resources",
+        "nullable": true
+      },
+      "AdSetServerToServerTrackingsV27Q1Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdSetServerToServerTrackingsV27Q1ReadResource"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "description": "output resource"
+      },
       "AdSetTargetingDealIds": {
         "type": "object",
         "properties": {
           "dealIds": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DealId"
             },
+            "description": "Deal ids targeted by the ad set.",
             "nullable": true
           }
         },
-        "description": "Ad set Deal Id targeting model",
+        "additionalProperties": false,
+        "description": "Deal id targeting of an ad set.",
         "nullable": true,
+        "example": {
+          "dealIds": [
+            {
+              "dealIdentifier": "DEAL-2026-001",
+              "supplyVendorId": "1"
+            }
+          ]
+        },
         "x-criteo-canonical": {
           "infoType": "entity"
         }
       },
       "AdSetTargetingDealIdsDisableResult": {
         "type": "object",
-        "description": "Result of the AdSetTargetingDealIds disabling",
+        "additionalProperties": false,
+        "description": "Outcome of disabling the deal id targeting of an ad set.",
         "nullable": true,
         "x-criteo-canonical": {
           "infoType": "entity"
@@ -7031,11 +7066,17 @@
           },
           "type": {
             "type": "string",
-            "nullable": true
+            "description": "Type of the resource.",
+            "nullable": true,
+            "example": "AdSetTargetingDealIdsDisableResult"
           }
         },
-        "description": "A class that represents a ValueType in a guild compliant way",
-        "nullable": true
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "nullable": true,
+        "example": {
+          "type": "AdSetTargetingDealIdsDisableResult"
+        }
       },
       "AdSetTargetingDealIdsDisableResultResponse": {
         "type": "object",
@@ -7044,25 +7085,31 @@
             "$ref": "#/components/schemas/AdSetTargetingDealIdsDisableResultResource"
           },
           "errors": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Errors raised by the operation.",
             "nullable": true,
             "readOnly": true
           },
           "warnings": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Warnings raised by the operation.",
             "nullable": true,
             "readOnly": true
           }
         },
-        "description": "Represents an API response message containing the usual outcome fields (warnings+errors), and a valueResource data,\r\ni.e. data is not an entity (no id). This can be used for association objects."
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "example": {
+          "data": {
+            "type": "AdSetTargetingDealIdsDisableResult"
+          }
+        }
       },
       "AdSetTargetingDealIdsResource": {
         "type": "object",
@@ -7072,11 +7119,25 @@
           },
           "type": {
             "type": "string",
-            "nullable": true
+            "description": "Type of the resource.",
+            "nullable": true,
+            "example": "AdSetTargetingDealIds"
           }
         },
-        "description": "A class that represents a ValueType in a guild compliant way",
-        "nullable": true
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "nullable": true,
+        "example": {
+          "type": "AdSetTargetingDealIds",
+          "attributes": {
+            "dealIds": [
+              {
+                "dealIdentifier": "DEAL-2026-001",
+                "supplyVendorId": "1"
+              }
+            ]
+          }
+        }
       },
       "AdSetTargetingDealIdsResponse": {
         "type": "object",
@@ -7085,29 +7146,44 @@
             "$ref": "#/components/schemas/AdSetTargetingDealIdsResource"
           },
           "errors": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Errors raised by the operation.",
             "nullable": true,
             "readOnly": true
           },
           "warnings": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Warnings raised by the operation.",
             "nullable": true,
             "readOnly": true
           }
         },
-        "description": "Represents an API response message containing the usual outcome fields (warnings+errors), and a valueResource data,\r\ni.e. data is not an entity (no id). This can be used for association objects."
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "example": {
+          "data": {
+            "type": "AdSetTargetingDealIds",
+            "attributes": {
+              "dealIds": [
+                {
+                  "dealIdentifier": "DEAL-2026-001",
+                  "supplyVendorId": "1"
+                }
+              ]
+            }
+          }
+        }
       },
       "AdSetTargetingDealIdsSetResult": {
         "type": "object",
-        "description": "Result of the AdSetTargetingDealIds setting",
+        "additionalProperties": false,
+        "description": "Outcome of setting the deal id targeting of an ad set.",
         "nullable": true,
         "x-criteo-canonical": {
           "infoType": "entity"
@@ -7121,11 +7197,17 @@
           },
           "type": {
             "type": "string",
-            "nullable": true
+            "description": "Type of the resource.",
+            "nullable": true,
+            "example": "AdSetTargetingDealIdsSetResult"
           }
         },
-        "description": "A class that represents a ValueType in a guild compliant way",
-        "nullable": true
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "nullable": true,
+        "example": {
+          "type": "AdSetTargetingDealIdsSetResult"
+        }
       },
       "AdSetTargetingDealIdsSetResultResponse": {
         "type": "object",
@@ -7134,46 +7216,31 @@
             "$ref": "#/components/schemas/AdSetTargetingDealIdsSetResultResource"
           },
           "errors": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Errors raised by the operation.",
             "nullable": true,
             "readOnly": true
           },
           "warnings": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Warnings raised by the operation.",
             "nullable": true,
             "readOnly": true
           }
         },
-        "description": "Represents an API response message containing the usual outcome fields (warnings+errors), and a valueResource data,\r\ni.e. data is not an entity (no id). This can be used for association objects."
-      },
-      "AdSetTargetingRuleV26Q1": {
-        "type": "object",
-        "properties": {
-          "operand": {
-            "enum": [
-              "undefined",
-              "in",
-              "notIn"
-            ],
-            "type": "string"
-          },
-          "values": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "example": {
+          "data": {
+            "type": "AdSetTargetingDealIdsSetResult"
           }
-        },
-        "description": "ad set targeting rule model"
+        }
       },
       "AdSetTargetingRuleV27Q1": {
         "type": "object",
@@ -7196,48 +7263,28 @@
         },
         "description": "ad set targeting rule model"
       },
-      "AdSetTargetingV26Q1": {
-        "type": "object",
-        "properties": {
-          "deliveryLimitations": {
-            "$ref": "#/components/schemas/AdSetDeliveryLimitationsV26Q1"
-          },
-          "frequencyCapping": {
-            "type": "object",
-            "properties": {
-              "value": {
-                "$ref": "#/components/schemas/AdSetFrequencyCappingV26Q1"
-              }
-            },
-            "nullable": true
-          },
-          "geoLocation": {
-            "$ref": "#/components/schemas/AdSetGeoLocationV26Q1"
-          }
-        },
-        "description": "ad set targeting model",
-        "nullable": true
-      },
       "AdSetTargetingVideoPositioning": {
         "type": "object",
         "properties": {
           "includeNotRewarded": {
             "type": "boolean",
-            "description": "Should target inventory marked as not rewarded?",
-            "nullable": true
+            "description": "Whether inventory marked as not rewarded is targeted.",
+            "nullable": true,
+            "example": true
           },
           "includeRewarded": {
             "type": "boolean",
-            "description": "Should target inventory marked as rewarded?",
-            "nullable": true
+            "description": "Whether inventory marked as rewarded is targeted.",
+            "nullable": true,
+            "example": true
           },
           "includeUnknownRewarded": {
             "type": "boolean",
-            "description": "Should target inventory which rewarded status is unknown?",
-            "nullable": true
+            "description": "Whether inventory with an unknown rewarded status is targeted.",
+            "nullable": true,
+            "example": false
           },
           "playbackMethod": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -7248,9 +7295,14 @@
                 "EnteringViewportSoundOn",
                 "EnteringViewportSoundOff"
               ],
-              "type": "string"
+              "type": "string",
+              "description": "Playback method of a video."
             },
-            "nullable": true
+            "description": "Playback methods of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "AutoSoundOn"
+            ]
           },
           "skippable": {
             "enum": [
@@ -7258,10 +7310,11 @@
               "Blocked"
             ],
             "type": "string",
-            "nullable": true
+            "description": "Whether skippable videos are required or blocked.",
+            "nullable": true,
+            "example": "Required"
           },
           "videoAspectRatio": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -7269,12 +7322,16 @@
                 "Square",
                 "Vertical"
               ],
-              "type": "string"
+              "type": "string",
+              "description": "Aspect ratio of a video."
             },
-            "nullable": true
+            "description": "Aspect ratios of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "Horizontal"
+            ]
           },
           "videoInStreamPosition": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -7282,12 +7339,16 @@
                 "MidRoll",
                 "PostRoll"
               ],
-              "type": "string"
+              "type": "string",
+              "description": "In-stream position of a video."
             },
-            "nullable": true
+            "description": "In-stream positions of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "PreRoll"
+            ]
           },
           "videoPlayerSize": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -7296,12 +7357,16 @@
                 "Large",
                 "ExtraLarge"
               ],
-              "type": "string"
+              "type": "string",
+              "description": "Player size of a video."
             },
-            "nullable": true
+            "description": "Player sizes of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "Large"
+            ]
           },
           "videoPlcmt": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -7310,20 +7375,48 @@
                 "Interstitial",
                 "NoContentStandalone"
               ],
-              "type": "string"
+              "type": "string",
+              "description": "Placement (plcmt) of a video."
             },
-            "nullable": true
+            "description": "Placements (plcmt) of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "InStream"
+            ]
           }
         },
-        "description": "Video positioning targeting model",
+        "additionalProperties": false,
+        "description": "Video positioning targeting of an ad set.",
         "nullable": true,
+        "example": {
+          "videoPlcmt": [
+            "InStream"
+          ],
+          "playbackMethod": [
+            "AutoSoundOn"
+          ],
+          "skippable": "Required",
+          "videoInStreamPosition": [
+            "PreRoll"
+          ],
+          "videoPlayerSize": [
+            "Large"
+          ],
+          "videoAspectRatio": [
+            "Horizontal"
+          ],
+          "includeRewarded": true,
+          "includeNotRewarded": true,
+          "includeUnknownRewarded": false
+        },
         "x-criteo-canonical": {
           "infoType": "entity"
         }
       },
       "AdSetTargetingVideoPositioningDisableResult": {
         "type": "object",
-        "description": "Result of the AdSetTargetingVideoPositioning deletion",
+        "additionalProperties": false,
+        "description": "Outcome of disabling the video positioning targeting of an ad set.",
         "nullable": true,
         "x-criteo-canonical": {
           "infoType": "entity"
@@ -7337,11 +7430,17 @@
           },
           "type": {
             "type": "string",
-            "nullable": true
+            "description": "Type of the resource.",
+            "nullable": true,
+            "example": "AdSetTargetingVideoPositioningDisableResult"
           }
         },
-        "description": "A class that represents a ValueType in a guild compliant way",
-        "nullable": true
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "nullable": true,
+        "example": {
+          "type": "AdSetTargetingVideoPositioningDisableResult"
+        }
       },
       "AdSetTargetingVideoPositioningDisableResultResponse": {
         "type": "object",
@@ -7350,25 +7449,31 @@
             "$ref": "#/components/schemas/AdSetTargetingVideoPositioningDisableResultResource"
           },
           "errors": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Errors raised by the operation.",
             "nullable": true,
             "readOnly": true
           },
           "warnings": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Warnings raised by the operation.",
             "nullable": true,
             "readOnly": true
           }
         },
-        "description": "Represents an API response message containing the usual outcome fields (warnings+errors), and a valueResource data,\r\ni.e. data is not an entity (no id). This can be used for association objects."
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "example": {
+          "data": {
+            "type": "AdSetTargetingVideoPositioningDisableResult"
+          }
+        }
       },
       "AdSetTargetingVideoPositioningResource": {
         "type": "object",
@@ -7378,11 +7483,38 @@
           },
           "type": {
             "type": "string",
-            "nullable": true
+            "description": "Type of the resource.",
+            "nullable": true,
+            "example": "AdSetTargetingVideoPositioning"
           }
         },
-        "description": "A class that represents a ValueType in a guild compliant way",
-        "nullable": true
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "nullable": true,
+        "example": {
+          "type": "AdSetTargetingVideoPositioning",
+          "attributes": {
+            "videoPlcmt": [
+              "InStream"
+            ],
+            "playbackMethod": [
+              "AutoSoundOn"
+            ],
+            "skippable": "Required",
+            "videoInStreamPosition": [
+              "PreRoll"
+            ],
+            "videoPlayerSize": [
+              "Large"
+            ],
+            "videoAspectRatio": [
+              "Horizontal"
+            ],
+            "includeRewarded": true,
+            "includeNotRewarded": true,
+            "includeUnknownRewarded": false
+          }
+        }
       },
       "AdSetTargetingVideoPositioningResponse": {
         "type": "object",
@@ -7391,29 +7523,57 @@
             "$ref": "#/components/schemas/AdSetTargetingVideoPositioningResource"
           },
           "errors": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Errors raised by the operation.",
             "nullable": true,
             "readOnly": true
           },
           "warnings": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Warnings raised by the operation.",
             "nullable": true,
             "readOnly": true
           }
         },
-        "description": "Represents an API response message containing the usual outcome fields (warnings+errors), and a valueResource data,\r\ni.e. data is not an entity (no id). This can be used for association objects."
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "example": {
+          "data": {
+            "type": "AdSetTargetingVideoPositioning",
+            "attributes": {
+              "videoPlcmt": [
+                "InStream"
+              ],
+              "playbackMethod": [
+                "AutoSoundOn"
+              ],
+              "skippable": "Required",
+              "videoInStreamPosition": [
+                "PreRoll"
+              ],
+              "videoPlayerSize": [
+                "Large"
+              ],
+              "videoAspectRatio": [
+                "Horizontal"
+              ],
+              "includeRewarded": true,
+              "includeNotRewarded": true,
+              "includeUnknownRewarded": false
+            }
+          }
+        }
       },
       "AdSetTargetingVideoPositioningSetResult": {
         "type": "object",
-        "description": "Result of the AdSetTargetingDealIds setting",
+        "additionalProperties": false,
+        "description": "Outcome of setting the video positioning targeting of an ad set.",
         "nullable": true,
         "x-criteo-canonical": {
           "infoType": "entity"
@@ -7427,11 +7587,17 @@
           },
           "type": {
             "type": "string",
-            "nullable": true
+            "description": "Type of the resource.",
+            "nullable": true,
+            "example": "AdSetTargetingVideoPositioningSetResult"
           }
         },
-        "description": "A class that represents a ValueType in a guild compliant way",
-        "nullable": true
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "nullable": true,
+        "example": {
+          "type": "AdSetTargetingVideoPositioningSetResult"
+        }
       },
       "AdSetTargetingVideoPositioningSetResultResponse": {
         "type": "object",
@@ -7440,7 +7606,167 @@
             "$ref": "#/components/schemas/AdSetTargetingVideoPositioningSetResultResource"
           },
           "errors": {
-            "uniqueItems": false,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "description": "Errors raised by the operation.",
+            "nullable": true,
+            "readOnly": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "description": "Warnings raised by the operation.",
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "example": {
+          "data": {
+            "type": "AdSetTargetingVideoPositioningSetResult"
+          }
+        }
+      },
+      "AdSetV27Q1": {
+        "type": "object",
+        "properties": {
+          "adSetType": {
+            "enum": [
+              "standard",
+              "appRetargeting",
+              "unknown"
+            ],
+            "type": "string",
+            "description": "Type of the ad set.\r\nNull when field projection (meta.fields) is used in a search without requesting AdSetType.",
+            "nullable": true
+          },
+          "advertiserId": {
+            "type": "string",
+            "description": "Advertiser id of the campaign this ad set belongs to\r\nThis value is a string-encoded integer.",
+            "nullable": true
+          },
+          "attributionConfiguration": {
+            "$ref": "#/components/schemas/ReadAdSetAttributionConfigurationV27Q1"
+          },
+          "bidding": {
+            "$ref": "#/components/schemas/ReadAdSetBiddingV27Q1"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/ReadAdSetBudgetV27Q1"
+          },
+          "campaignId": {
+            "type": "string",
+            "description": "Campaign id this ad set belongs to.\r\n            \r\nThis is a key to a MarketingCampaign entity, which can be retrieved using the MarketingCampaigns endpoints.\r\nThis value is a string-encoded integer.",
+            "nullable": true
+          },
+          "datasetId": {
+            "type": "string",
+            "description": "Dataset id of this ad set\r\nThis value is a string-encoded integer.",
+            "nullable": true
+          },
+          "destinationEnvironment": {
+            "enum": [
+              "undefined",
+              "web",
+              "app"
+            ],
+            "type": "string",
+            "description": "The environment that an ad click will lead a user to.\r\n            \r\nPossible values:\r\n- undefined: the ad set does not specify its destination environment\r\n- web: the ad set lead users to a web page\r\n- app: the ad set lead users to an app",
+            "nullable": true
+          },
+          "mediaType": {
+            "enum": [
+              "display",
+              "video"
+            ],
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the ad set",
+            "nullable": true
+          },
+          "objective": {
+            "enum": [
+              "customAction",
+              "clicks",
+              "conversions",
+              "displays",
+              "appPromotion",
+              "revenue",
+              "storeConversions",
+              "value",
+              "reach",
+              "visits",
+              "videoViews",
+              "qualifiedReach",
+              "postInstallAction"
+            ],
+            "type": "string",
+            "description": "Ad set objective.\r\n            \r\nPossible values:\r\n- customAction (previously \"Actions\")\r\n- clicks\r\n- conversions\r\n- displays\r\n- appPromotion (previously \"Installs\")\r\n- revenue\r\n- storeConversions\r\n- value\r\n- reach (previously \"ViewedImpressions\")\r\n- qualifiedReach\r\n- visits\r\n- videoViews (previously \"CompletedVideoViews\")",
+            "nullable": true
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/ReadAdSetScheduleV27Q1"
+          },
+          "scheduledBudgets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadAdSetScheduledBudgetV27Q1"
+            },
+            "nullable": true
+          },
+          "targeting": {
+            "$ref": "#/components/schemas/ReadAdSetTargetingV27Q1"
+          },
+          "videoChannel": {
+            "enum": [
+              "olv",
+              "ctv"
+            ],
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "description": "Ad set read model.\r\n            \r\nThe ad set is the configuration unit that defines ads delivery. Its binds together the objective, budget,\r\nscheduling, targeting options and ads.",
+        "nullable": true
+      },
+      "AdSetV27Q1IdResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of the entity",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "description": "Canonical type name of the entity",
+            "nullable": true,
+            "readOnly": true,
+            "example": "AdSet"
+          }
+        },
+        "description": "identifier of a resource"
+      },
+      "AdSetV27Q1ListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdSetV27Q1ReadResource"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "errors": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
@@ -7449,7 +7775,6 @@
             "readOnly": true
           },
           "warnings": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
@@ -7458,7 +7783,54 @@
             "readOnly": true
           }
         },
-        "description": "Represents an API response message containing the usual outcome fields (warnings+errors), and a valueResource data,\r\ni.e. data is not an entity (no id). This can be used for association objects."
+        "description": "List of output resources"
+      },
+      "AdSetV27Q1ReadResource": {
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/AdSetV27Q1"
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of the entity",
+            "nullable": true,
+            "readOnly": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "AdSet"
+          }
+        },
+        "description": "read model data for resources",
+        "nullable": true
+      },
+      "AdSetV27Q1Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdSetV27Q1ReadResource"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "description": "output resource"
       },
       "AdvertiserDatasetListResponse": {
         "type": "object",
@@ -7611,6 +7983,50 @@
           }
         },
         "description": "Configuration of a recommended affinity segment.",
+        "nullable": true
+      },
+      "AggregateGenerationMethod": {
+        "required": [
+          "aiGenerated",
+          "aiModified",
+          "c2pa",
+          "hasSyntheticPerformer",
+          "internalGeneration",
+          "nonAi",
+          "selfDeclared"
+        ],
+        "type": "object",
+        "properties": {
+          "aiGenerated": {
+            "type": "boolean",
+            "description": "True when at least one asset of the creative is AI generated"
+          },
+          "aiModified": {
+            "type": "boolean",
+            "description": "True when at least one asset of the creative is AI modified"
+          },
+          "c2pa": {
+            "type": "boolean",
+            "description": "True when at least one asset was determined from content credentials"
+          },
+          "hasSyntheticPerformer": {
+            "type": "boolean",
+            "description": "True when at least one asset of the creative has a synthetic performer"
+          },
+          "internalGeneration": {
+            "type": "boolean",
+            "description": "True when at least one asset was produced by a Criteo generation tool"
+          },
+          "nonAi": {
+            "type": "boolean",
+            "description": "True when at least one asset is declared as not AI"
+          },
+          "selfDeclared": {
+            "type": "boolean",
+            "description": "True when at least one asset was self declared"
+          }
+        },
+        "description": "Union of the AI generation declarations of all assets of the creative. Not returned for HTML tag,\r\nVAST tag and Dynamic creatives, nor for a creative without assets. Several flags can be true at once",
         "nullable": true
       },
       "AlgebraNodeV1": {
@@ -8261,18 +8677,6 @@
         "description": "Metadata for the audience search response.",
         "nullable": true
       },
-      "AudienceSegmentBulkCreateInputV1": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AudienceSegmentCreateEntityV1Resource"
-            }
-          }
-        },
-        "description": "Input to create one or more audience segments."
-      },
       "AudienceSegmentBulkDeleteInputV1": {
         "type": "object",
         "properties": {
@@ -8284,18 +8688,6 @@
           }
         },
         "description": "Input to delete one or more segments."
-      },
-      "AudienceSegmentBulkUpdateInputV1": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AudienceSegmentUpdateEntityV1Resource"
-            }
-          }
-        },
-        "description": "Input to update one or more segments."
       },
       "AudienceSegmentComputeSizeEntityV1": {
         "type": "object",
@@ -8334,7 +8726,7 @@
         },
         "description": "Input to retrieve the size of one or more segments."
       },
-      "AudienceSegmentCreateEntityV1": {
+      "AudienceSegmentCreateEntityV2": {
         "required": [
           "advertiserId",
           "name"
@@ -8351,9 +8743,6 @@
           "description": {
             "type": "string",
             "description": "Description of the segment"
-          },
-          "filterBased": {
-            "$ref": "#/components/schemas/FilterBasedCreateV1"
           },
           "inMarket": {
             "$ref": "#/components/schemas/InMarketCreateV1"
@@ -8373,15 +8762,18 @@
           },
           "retargeting": {
             "$ref": "#/components/schemas/RetargetingCreateV1"
+          },
+          "templateBased": {
+            "$ref": "#/components/schemas/TemplateBasedCreateV2"
           }
         },
         "description": "Set of rules that defines specific people to target."
       },
-      "AudienceSegmentCreateEntityV1Resource": {
+      "AudienceSegmentCreateEntityV2Resource": {
         "type": "object",
         "properties": {
           "attributes": {
-            "$ref": "#/components/schemas/AudienceSegmentCreateEntityV1"
+            "$ref": "#/components/schemas/AudienceSegmentCreateEntityV2"
           },
           "type": {
             "type": "string"
@@ -8414,7 +8806,7 @@
         },
         "description": "A class that represents a domain entity exposed by an API"
       },
-      "AudienceSegmentEntityV1": {
+      "AudienceSegmentEntityV2": {
         "type": "object",
         "properties": {
           "advertiserId": {
@@ -8439,9 +8831,6 @@
             "description": "Description of the segment",
             "nullable": true
           },
-          "filterBased": {
-            "$ref": "#/components/schemas/FilterBasedV1"
-          },
           "inMarket": {
             "$ref": "#/components/schemas/InMarketV1"
           },
@@ -8462,6 +8851,9 @@
           "retargeting": {
             "$ref": "#/components/schemas/RetargetingV1"
           },
+          "templateBased": {
+            "$ref": "#/components/schemas/TemplateBasedV2"
+          },
           "type": {
             "enum": [
               "Unknown",
@@ -8471,7 +8863,8 @@
               "Location",
               "Behavioral",
               "Retargeting",
-              "Lookalike"
+              "Lookalike",
+              "TemplateBased"
             ],
             "type": "string",
             "description": "Type of segment (read-only)",
@@ -8489,16 +8882,16 @@
         "x-criteo-canonical": {
           "infoType": "entity",
           "name": "AudienceSegment",
-          "version": "v1"
+          "version": "v2"
         }
       },
-      "AudienceSegmentEntityV1AudienceSegmentSearchMetadataV1ListResponse": {
+      "AudienceSegmentEntityV2AudienceSegmentSearchMetadataV1ListResponse": {
         "type": "object",
         "properties": {
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AudienceSegmentEntityV1Resource"
+              "$ref": "#/components/schemas/AudienceSegmentEntityV2Resource"
             },
             "nullable": true
           },
@@ -8524,13 +8917,13 @@
         },
         "description": "A top-level object that encapsulates a Criteo API response for several entities and metadata"
       },
-      "AudienceSegmentEntityV1ListResponse": {
+      "AudienceSegmentEntityV2ListResponse": {
         "type": "object",
         "properties": {
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AudienceSegmentEntityV1Resource"
+              "$ref": "#/components/schemas/AudienceSegmentEntityV2Resource"
             },
             "nullable": true
           },
@@ -8553,11 +8946,11 @@
         },
         "description": "A top-level object that encapsulates a Criteo API response for several entities"
       },
-      "AudienceSegmentEntityV1Resource": {
+      "AudienceSegmentEntityV2Resource": {
         "type": "object",
         "properties": {
           "attributes": {
-            "$ref": "#/components/schemas/AudienceSegmentEntityV1"
+            "$ref": "#/components/schemas/AudienceSegmentEntityV2"
           },
           "id": {
             "type": "string",
@@ -8637,7 +9030,7 @@
         },
         "description": "A class that represents a domain entity exposed by an API"
       },
-      "AudienceSegmentSearchEntityV1": {
+      "AudienceSegmentSearchEntityV2": {
         "type": "object",
         "properties": {
           "advertiserIds": {
@@ -8665,7 +9058,8 @@
                 "Location",
                 "Behavioral",
                 "Retargeting",
-                "Lookalike"
+                "Lookalike",
+                "TemplateBased"
               ],
               "type": "string"
             },
@@ -8674,26 +9068,17 @@
         },
         "description": "Available filters to perform a search on audience segments. If present, the filters are AND'ed together when applied."
       },
-      "AudienceSegmentSearchEntityV1Resource": {
+      "AudienceSegmentSearchEntityV2Resource": {
         "type": "object",
         "properties": {
           "attributes": {
-            "$ref": "#/components/schemas/AudienceSegmentSearchEntityV1"
+            "$ref": "#/components/schemas/AudienceSegmentSearchEntityV2"
           },
           "type": {
             "type": "string"
           }
         },
         "description": "A top-level object that encapsulates a Criteo API response for a single value"
-      },
-      "AudienceSegmentSearchInputV1": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/AudienceSegmentSearchEntityV1Resource"
-          }
-        },
-        "description": "Audience segment search parameter"
       },
       "AudienceSegmentSearchMetadataV1": {
         "type": "object",
@@ -8866,14 +9251,11 @@
         },
         "description": "A top-level object that encapsulates a Criteo API response for a single value"
       },
-      "AudienceSegmentUpdateEntityV1": {
+      "AudienceSegmentUpdateEntityV2": {
         "type": "object",
         "properties": {
           "description": {
             "$ref": "#/components/schemas/NillableString"
-          },
-          "filterBased": {
-            "$ref": "#/components/schemas/FilterBasedUpdateV1"
           },
           "inMarket": {
             "$ref": "#/components/schemas/InMarketUpdateV1"
@@ -8886,27 +9268,30 @@
           },
           "name": {
             "type": "string",
-            "description": "Name of the segment"
+            "description": "Name of the segment."
           },
           "prospecting": {
             "$ref": "#/components/schemas/ProspectingUpdateV1"
           },
           "retargeting": {
             "$ref": "#/components/schemas/RetargetingUpdateV1"
+          },
+          "templateBased": {
+            "$ref": "#/components/schemas/TemplateBasedUpdateV2"
           }
         },
         "description": "Set of rules that defines specific people to target.",
         "x-criteo-canonical": {
           "infoType": "entity",
           "name": "AudienceSegment",
-          "version": "v1"
+          "version": "v2"
         }
       },
-      "AudienceSegmentUpdateEntityV1Resource": {
+      "AudienceSegmentUpdateEntityV2Resource": {
         "type": "object",
         "properties": {
           "attributes": {
-            "$ref": "#/components/schemas/AudienceSegmentUpdateEntityV1"
+            "$ref": "#/components/schemas/AudienceSegmentUpdateEntityV2"
           },
           "id": {
             "type": "string",
@@ -9287,14 +9672,21 @@
             "format": "double"
           },
           "modificationDate": {
-            "type": "string"
+            "type": "string",
+            "description": "The last modification date (UTC time)."
           },
           "productSetId": {
             "type": "string"
           }
         },
-        "description": "Encapsulate a boosted ad product set association and its configuration",
-        "nullable": true
+        "description": "A product-set boost associated with an ad, including its factor and last modification time.",
+        "nullable": true,
+        "example": {
+          "adId": "789",
+          "productSetId": "456",
+          "boostingFactor": 1.23,
+          "modificationDate": "2026-01-15T10:00:00Z"
+        }
       },
       "BoostingConfigurationRequest": {
         "required": [
@@ -9307,7 +9699,10 @@
             "format": "double"
           }
         },
-        "description": "Encapsulate the parameters needed to create or update a boosting configuration"
+        "description": "The multiplier to apply when boosting a product set for an ad.",
+        "example": {
+          "boostingFactor": 1.23
+        }
       },
       "BrandingImageInput": {
         "required": [
@@ -9319,6 +9714,9 @@
           "base64String": {
             "type": "string",
             "description": "Branding image as a base-64 encoded string."
+          },
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
           },
           "shape": {
             "type": "string",
@@ -9455,7 +9853,7 @@
               "uncapped"
             ],
             "type": "string",
-            "description": "Controls whether the campaign has a spend limit.\r\n- \"capped\": a spend limit applies, spendLimitAmount.value is non-null, and spendLimitRenewal is \"daily\", \"monthly\", or \"lifetime\".\r\n- \"uncapped\": no spend limit applies, spendLimitAmount.value is null, and spendLimitRenewal is \"unknown\".",
+            "description": "Controls whether the campaign has a spend limit.\r\n- \"capped\": a spend limit applies, spendLimitAmount.value is non-null, and spendLimitRenewal is \"daily\", \"monthly\", or \"lifetime\".\r\n- \"uncapped\": no spend limit applies, spendLimitAmount.value is null, and spendLimitRenewal is \"undefined\".",
             "nullable": true
           },
           "startDate": {
@@ -9712,15 +10110,34 @@
         "description": "Campaign read model\r\n            \r\nThe {id} field is the campaign identifier (string-encoded integer).",
         "nullable": true
       },
+      "CampaignV27Q1IdResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of the entity",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "description": "Canonical type name of the entity",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Campaign"
+          }
+        },
+        "description": "identifier of a resource"
+      },
       "CampaignV27Q1ListResponse": {
         "type": "object",
         "properties": {
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CampaignV27Q1Resource"
+              "$ref": "#/components/schemas/CampaignV27Q1ReadResource"
             },
-            "nullable": true
+            "nullable": true,
+            "readOnly": true
           },
           "errors": {
             "type": "array",
@@ -9739,9 +10156,9 @@
             "readOnly": true
           }
         },
-        "description": "Data model for a list of response resources"
+        "description": "List of output resources"
       },
-      "CampaignV27Q1Resource": {
+      "CampaignV27Q1ReadResource": {
         "type": "object",
         "properties": {
           "attributes": {
@@ -9750,16 +10167,17 @@
           "id": {
             "type": "string",
             "description": "Id of the entity",
-            "nullable": true
+            "nullable": true,
+            "readOnly": true
           },
           "type": {
             "type": "string",
-            "description": "Canonical type name of the entity",
             "nullable": true,
+            "readOnly": true,
             "example": "Campaign"
           }
         },
-        "description": "Data model for a Resource"
+        "description": "read model data for resources"
       },
       "CatalogIngestionReport": {
         "type": "object",
@@ -10612,6 +11030,9 @@
             "description": "Format of the Coupon, it can have two values: \"FullFrame\" or \"LogoZone\"",
             "nullable": true
           },
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
+          },
           "id": {
             "type": "string",
             "nullable": true
@@ -10663,7 +11084,7 @@
             "nullable": true
           }
         },
-        "description": "Coupons are static images applied on ad set which can be displayed within an ad and link to a landing page.",
+        "description": "Coupons are static images applied on ad set which can be displayed within an ad and link to a landing page.\r\ngenerationMethod is the AI generation declaration of the whole coupon (all sizes and slides).",
         "nullable": true
       },
       "CouponSupportedSizes": {
@@ -10693,7 +11114,7 @@
         "description": "Entity containing the list of Coupon supported sizes",
         "nullable": true
       },
-      "CreateAdSetAttributionConfigurationV26Q1": {
+      "CreateAdSetAttributionConfigurationV27Q1": {
         "type": "object",
         "properties": {
           "attributionMethod": {
@@ -10723,7 +11144,7 @@
         },
         "description": "Create model for an ad set's attribution configuration."
       },
-      "CreateAdSetBiddingV26Q1": {
+      "CreateAdSetBiddingV27Q1": {
         "required": [
           "costController"
         ],
@@ -10745,7 +11166,8 @@
               "CPSV",
               "CPV",
               "dailyBudget",
-              "targetCPM"
+              "targetCPM",
+              "CPA"
             ],
             "type": "string",
             "description": "How spend is controlled"
@@ -10753,7 +11175,7 @@
         },
         "description": "ad set bidding create model"
       },
-      "CreateAdSetBudgetV26Q1": {
+      "CreateAdSetBudgetV27Q1": {
         "required": [
           "budgetStrategy"
         ],
@@ -10813,27 +11235,27 @@
               "targetAverageDailyBudget"
             ],
             "type": "string",
-            "description": "Controls how a standard capped budget is paced.\r\n- \"targetFullBudget\": spend toward the full budget amount within the renewal period.\r\n- \"targetAverageDailyBudget\": spend toward an average daily amount. Only supported for capped, standard, monthly budgets.\r\n- \"undefined\": no explicit pacing behavior. Required for uncapped budgets and accelerated budgets."
+            "description": "Controls how a standard capped budget is paced.\r\n- \"targetFullBudget\": spend toward the full budget amount within the renewal period.\r\n- \"targetAverageDailyBudget\": spend toward an average daily amount. Only supported for capped, standard, monthly budgets.\r\n- \"undefined\": no explicit pacing behavior. Use for uncapped or accelerated budgets, or omit pacingBehavior."
           }
         },
         "description": "Budget create model for an ad set.\r\n- For marketing campaigns with budget automation enabled, omit this object. In that case, the ad set budget is initialized from the marketing campaign spend limit amount and renewal period.\r\n- If \"capped\" budget strategy: budgetAmount (required, non-null), budgetRenewal (required, not \"undefined\"), and budgetDeliverySmoothing (required) must all be provided.\r\n  + If \"standard\" budgetDeliverySmoothing: pacingBehavior ( required, not \"undefined\") must be provided.\r\n  + If \"accelerated\" budgetDeliverySmoothing: pacingBehavior must be omitted or \"undefined\".\r\n- If \"uncapped\" budget strategy: budgetAmount must be null, budgetRenewal must be \"undefined\", budgetDeliverySmoothing, budgetDeliveryWeek, and pacingBehavior must be omitted or \"undefined\"."
       },
-      "CreateAdSetGeoLocationV26Q1": {
+      "CreateAdSetGeoLocationV27Q1": {
         "type": "object",
         "properties": {
           "countries": {
-            "$ref": "#/components/schemas/AdSetTargetingRuleV26Q1"
+            "$ref": "#/components/schemas/AdSetTargetingRuleV27Q1"
           },
           "subdivisions": {
-            "$ref": "#/components/schemas/AdSetTargetingRuleV26Q1"
+            "$ref": "#/components/schemas/AdSetTargetingRuleV27Q1"
           },
           "zipCodes": {
-            "$ref": "#/components/schemas/AdSetTargetingRuleV26Q1"
+            "$ref": "#/components/schemas/AdSetTargetingRuleV27Q1"
           }
         },
         "description": "Geolocation configuration of the ad set"
       },
-      "CreateAdSetScheduleV26Q1": {
+      "CreateAdSetScheduleV27Q1": {
         "required": [
           "startDate"
         ],
@@ -10851,25 +11273,22 @@
         },
         "description": "ad set schedule create model"
       },
-      "CreateAdSetTargetingV26Q1": {
-        "required": [
-          "frequencyCapping"
-        ],
+      "CreateAdSetTargetingV27Q1": {
         "type": "object",
         "properties": {
           "deliveryLimitations": {
-            "$ref": "#/components/schemas/AdSetDeliveryLimitationsV26Q1"
+            "$ref": "#/components/schemas/AdSetDeliveryLimitationsV27Q1"
           },
           "frequencyCapping": {
-            "$ref": "#/components/schemas/AdSetFrequencyCappingV26Q1"
+            "$ref": "#/components/schemas/AdSetFrequencyCappingV27Q1"
           },
           "geoLocation": {
-            "$ref": "#/components/schemas/CreateAdSetGeoLocationV26Q1"
+            "$ref": "#/components/schemas/CreateAdSetGeoLocationV27Q1"
           }
         },
         "description": "Targeting configuration of the ad set"
       },
-      "CreateAdSetV26Q1": {
+      "CreateAdSetV27Q1": {
         "required": [
           "bidding",
           "campaignId",
@@ -10894,13 +11313,13 @@
             "nullable": true
           },
           "attributionConfiguration": {
-            "$ref": "#/components/schemas/CreateAdSetAttributionConfigurationV26Q1"
+            "$ref": "#/components/schemas/CreateAdSetAttributionConfigurationV27Q1"
           },
           "bidding": {
-            "$ref": "#/components/schemas/CreateAdSetBiddingV26Q1"
+            "$ref": "#/components/schemas/CreateAdSetBiddingV27Q1"
           },
           "budget": {
-            "$ref": "#/components/schemas/CreateAdSetBudgetV26Q1"
+            "$ref": "#/components/schemas/CreateAdSetBudgetV27Q1"
           },
           "campaignId": {
             "type": "string",
@@ -10909,7 +11328,8 @@
           },
           "datasetId": {
             "type": "string",
-            "description": "Dataset id of this ad set"
+            "description": "Dataset id of this ad set",
+            "nullable": true
           },
           "mediaType": {
             "enum": [
@@ -10936,24 +11356,18 @@
               "value",
               "reach",
               "visits",
-              "videoViews"
+              "videoViews",
+              "qualifiedReach",
+              "postInstallAction"
             ],
             "type": "string",
             "description": "Objective of the ad set"
           },
           "schedule": {
-            "$ref": "#/components/schemas/CreateAdSetScheduleV26Q1"
-          },
-          "serverToServerTrackings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ServerToServerTrackingV26Q1"
-            },
-            "description": "MMP server-to-server tracking URLs. Optional, only allowed for app retargeting ad sets.",
-            "nullable": true
+            "$ref": "#/components/schemas/CreateAdSetScheduleV27Q1"
           },
           "targeting": {
-            "$ref": "#/components/schemas/CreateAdSetTargetingV26Q1"
+            "$ref": "#/components/schemas/CreateAdSetTargetingV27Q1"
           },
           "trackingCode": {
             "type": "string",
@@ -10968,8 +11382,8 @@
           "campaignId": "358313",
           "objective": "conversions",
           "schedule": {
-            "startDate": "2026-04-04T16:21:06.3537890+02:00",
-            "endDate": "2026-04-13T16:21:06.3537917+02:00"
+            "startDate": "2026-12-03T17:05:06.7449481+01:00",
+            "endDate": "2026-12-12T17:05:06.7449935+01:00"
           },
           "bidding": {
             "costController": "dailyBudget"
@@ -10980,7 +11394,7 @@
                 "web"
               ],
               "devices": [
-                "desktop"
+                "mobile"
               ],
               "operatingSystems": [
                 "android"
@@ -11015,20 +11429,20 @@
           }
         }
       },
-      "CreateAdSetV26Q1Request": {
+      "CreateAdSetV27Q1Request": {
         "type": "object",
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/CreateAdSetV26Q1Resource"
+            "$ref": "#/components/schemas/CreateAdSetV27Q1Resource"
           }
         },
         "description": "Data model for an input resources"
       },
-      "CreateAdSetV26Q1Resource": {
+      "CreateAdSetV27Q1Resource": {
         "type": "object",
         "properties": {
           "attributes": {
-            "$ref": "#/components/schemas/CreateAdSetV26Q1"
+            "$ref": "#/components/schemas/CreateAdSetV27Q1"
           },
           "type": {
             "type": "string",
@@ -11037,6 +11451,18 @@
           }
         },
         "description": "Data model for a Resource"
+      },
+      "CreateAudienceSegmentV2ListRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudienceSegmentCreateEntityV2Resource"
+            }
+          }
+        },
+        "description": "A top-level object that encapsulates a Criteo API request for several values."
       },
       "CreateCampaign": {
         "required": [
@@ -11172,6 +11598,9 @@
             "type": "string",
             "description": "Format of the Coupon, it can have two values: \"FullFrame\" or \"LogoZone\""
           },
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
+          },
           "id": {
             "type": "string",
             "nullable": true
@@ -11217,7 +11646,7 @@
             "description": "The date when the coupon will be launched. It must be a date in the future.\r\nString must be in ISO8601 format, more precisely \"yyyy-MM-ddTHH:mm:ss.fffZ\": a UTC timestamp whose\r\nthree millisecond digits and trailing \"Z\" are both required, for example \"2026-10-01T09:00:00.000Z\".\r\nNo other ISO8601 layout is accepted, neither a UTC offset such as \"2026-10-01T11:00:00+02:00\" nor a\r\nsecond-precision \"2026-10-01T09:00:00Z\".\r\nA date that does not fall on a whole hour is rounded up to the next one, so\r\n\"2026-10-01T09:30:00.000Z\" is stored as \"2026-10-01T10:00:00.000Z\"."
           }
         },
-        "description": "Entity to create a Coupon"
+        "description": "Entity to create a Coupon\r\nThe optional generationMethod applies to the whole coupon (all sizes and slides). When it is omitted,\r\nthe coupon stays undeclared (all flags false, declaredBy unknown): the slides are not verified\r\nwith content credentials (C2PA). The declaration is set at creation only and cannot be changed later."
       },
       "CreateImageSlide": {
         "type": "object",
@@ -11251,7 +11680,10 @@
             "nullable": true
           }
         },
-        "description": "Encapsulate the parameters needed to enable product filtering"
+        "description": "Encapsulate the parameters needed to enable product filtering",
+        "example": {
+          "productSetId": "456"
+        }
       },
       "CreateProductSetRequest": {
         "type": "object",
@@ -11273,7 +11705,21 @@
             }
           }
         },
-        "description": "Entity to create a product set"
+        "description": "Entity to create a product set",
+        "example": {
+          "datasetId": "123",
+          "name": "Running shoes",
+          "isDraft": true,
+          "rules": [
+            {
+              "operator": "IsIn",
+              "field": "Brand",
+              "values": [
+                "Example Brand"
+              ]
+            }
+          ]
+        }
       },
       "Creative": {
         "required": [
@@ -11290,6 +11736,9 @@
           "advertiserId": {
             "type": "string",
             "description": "Advertiser linked to the Creative"
+          },
+          "aggregateGenerationMethod": {
+            "$ref": "#/components/schemas/AggregateGenerationMethod"
           },
           "author": {
             "type": "string",
@@ -11376,6 +11825,9 @@
           "advertiserId": {
             "type": "string",
             "description": "Advertiser linked to the Creative"
+          },
+          "aggregateGenerationMethod": {
+            "$ref": "#/components/schemas/AggregateGenerationMethod"
           },
           "author": {
             "type": "string",
@@ -11722,14 +12174,23 @@
         "properties": {
           "dealIdentifier": {
             "type": "string",
-            "nullable": true
+            "description": "Identifier of the deal.",
+            "nullable": true,
+            "example": "DEAL-2026-001"
           },
           "supplyVendorId": {
             "type": "string",
-            "nullable": true
+            "description": "Id of the supply vendor the deal belongs to.",
+            "nullable": true,
+            "example": "1"
           }
         },
-        "description": "Deal Id model"
+        "additionalProperties": false,
+        "description": "A deal id targeted by an ad set.",
+        "example": {
+          "dealIdentifier": "DEAL-2026-001",
+          "supplyVendorId": "1"
+        }
       },
       "DeleteAudienceContactListResponse": {
         "required": [
@@ -12436,104 +12897,6 @@
         },
         "additionalProperties": false,
         "description": "A top-level object that encapsulates a Criteo API response for a single value object."
-      },
-      "FilterBasedAlgebraNodeV1": {
-        "type": "object",
-        "properties": {
-          "and": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FilterBasedAlgebraNodeV1"
-            },
-            "description": "And node in the algebra tree.",
-            "nullable": true
-          },
-          "filter": {
-            "$ref": "#/components/schemas/FilterBasedDefinitionV1"
-          },
-          "not": {
-            "$ref": "#/components/schemas/FilterBasedAlgebraNodeV1"
-          },
-          "or": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FilterBasedAlgebraNodeV1"
-            },
-            "description": "Or node in the algebra tree.",
-            "nullable": true
-          }
-        },
-        "description": "Boolean algebra tree used to combine filters with And, Or and Not operators.",
-        "nullable": true
-      },
-      "FilterBasedCreateV1": {
-        "required": [
-          "algebra"
-        ],
-        "type": "object",
-        "properties": {
-          "algebra": {
-            "$ref": "#/components/schemas/FilterBasedAlgebraNodeV1"
-          },
-          "countryCodes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Use only signals coming from partners from these countries"
-          }
-        },
-        "description": "Settings to target users based on a combination of filters."
-      },
-      "FilterBasedDefinitionV1": {
-        "type": "object",
-        "properties": {
-          "partnerId": {
-            "$ref": "#/components/schemas/IdFilterV1"
-          },
-          "productCategory": {
-            "$ref": "#/components/schemas/ProductCategoryFilterV1"
-          },
-          "sellerId": {
-            "$ref": "#/components/schemas/IdFilterV1"
-          }
-        },
-        "description": "Definition of one or more filters. If multiple filters are defined, a user signal must match all the filters to be\r\nconsidered in the segment.",
-        "nullable": true
-      },
-      "FilterBasedUpdateV1": {
-        "type": "object",
-        "properties": {
-          "algebra": {
-            "$ref": "#/components/schemas/FilterBasedAlgebraNodeV1"
-          },
-          "countryCodes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Use signals coming from partners from these countries"
-          }
-        },
-        "description": "Settings to target users based on a combination of filters."
-      },
-      "FilterBasedV1": {
-        "type": "object",
-        "properties": {
-          "algebra": {
-            "$ref": "#/components/schemas/FilterBasedAlgebraNodeV1"
-          },
-          "countryCodes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Use only signals coming from partners from these countries",
-            "nullable": true
-          }
-        },
-        "description": "Settings to target users based on a combination of filters.",
-        "nullable": true
       },
       "GenerateAudiencePerformanceReport": {
         "required": [
@@ -13629,6 +13992,36 @@
         "additionalProperties": false,
         "description": "A value resource exposed by the API."
       },
+      "GenerationMethod": {
+        "type": "object",
+        "properties": {
+          "aiGenerated": {
+            "type": "boolean",
+            "description": "The asset was generated by AI. Default false"
+          },
+          "aiModified": {
+            "type": "boolean",
+            "description": "The asset was modified by AI. It can be true together with aiGenerated. Default false"
+          },
+          "declaredBy": {
+            "enum": [
+              "selfDeclared",
+              "c2pa",
+              "internalGeneration",
+              "unknown"
+            ],
+            "type": "string",
+            "description": "Who declared these values: selfDeclared when the file has no AI claim in its content credentials (C2PA),\r\nwhether the client sent them or nothing was declared (the asset is then stored as not AI);\r\nc2pa when the AI flags come from the content credentials of the file, even if the client sent them;\r\ninternalGeneration when the asset was produced by a Criteo generation tool;\r\nunknown when nothing was declared (assets created before this change, HTML tag and VAST tag creatives\r\nwithout a declaration). All flags false with a declared source means the asset is not AI",
+            "readOnly": true
+          },
+          "hasSyntheticPerformer": {
+            "type": "boolean",
+            "description": "The asset contains a synthetic performer. Default false"
+          }
+        },
+        "description": "How an asset was produced and who declared it. In responses all fields are always returned.\r\nIn requests the flags default to false and declaredBy is ignored. Any combination of the flags is valid;\r\nall flags false is an explicit declaration that the asset is not AI. hasSyntheticPerformer is kept only\r\ntogether with aiGenerated or aiModified: without them the asset is stored as not AI.",
+        "nullable": true
+      },
       "GetPortfolioResponse": {
         "type": "object",
         "properties": {
@@ -13665,6 +14058,9 @@
       "HtmlTagAttributes": {
         "type": "object",
         "properties": {
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
+          },
           "tags": {
             "type": "array",
             "items": {
@@ -13683,6 +14079,9 @@
         ],
         "type": "object",
         "properties": {
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
+          },
           "tags": {
             "type": "array",
             "items": {
@@ -13693,33 +14092,76 @@
         },
         "description": "The attributes specific to create or update a HtmlTag creative"
       },
-      "IdFilterV1": {
+      "IdAdSetV27Q1ListResponse": {
         "type": "object",
         "properties": {
-          "operator": {
-            "enum": [
-              "Unknown",
-              "Equals"
-            ],
-            "type": "string",
-            "description": "Comparison operator for the id filter",
-            "nullable": true
-          },
-          "values": {
+          "data": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/AdSetV27Q1IdResource"
             },
-            "description": "Identifiers to compare against",
-            "nullable": true
+            "nullable": true,
+            "readOnly": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "nullable": true,
+            "readOnly": true
           }
         },
-        "description": "Filter that compares identifiers against one or more values.",
-        "nullable": true
+        "description": "List of identifiers of the processed resources"
+      },
+      "IdCampaignV27Q1ListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampaignV27Q1IdResource"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonProblem"
+            },
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "description": "List of identifiers of the processed resources"
       },
       "ImageAttributes": {
         "type": "object",
         "properties": {
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaticImageItem"
+            },
+            "description": "The images with their generation method. The same images as in urls. Both arrays are sorted by\r\nimage size, not by request order: pair each generationMethod with its image by url."
+          },
           "landingPageUrl": {
             "type": "string",
             "description": "Web redirection of the landing page url",
@@ -13751,7 +14193,7 @@
           "images": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ImageShape"
+              "$ref": "#/components/schemas/ImageSetImage"
             },
             "description": "The images' urls with their shapes."
           }
@@ -13764,6 +14206,13 @@
         ],
         "type": "object",
         "properties": {
+          "generationMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenerationMethod"
+            },
+            "description": "Optional declarations parallel to imageBase64Strings. When non-empty, the array must have the same length.\r\nEvery file is verified by its content credentials (C2PA): an AI claim found there replaces the declared\r\naiGenerated and aiModified and is stored with declaredBy c2pa. Without an AI claim the declaration is stored\r\nwith declaredBy selfDeclared, and an omitted entry is stored as not AI."
+          },
           "headlineText": {
             "type": "string",
             "description": "The headline of the image set",
@@ -13779,6 +14228,33 @@
           }
         },
         "description": "Entity consists of multiple images in different ratios as a base-64 encoded and a headline text."
+      },
+      "ImageSetImage": {
+        "required": [
+          "shape",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
+          },
+          "shape": {
+            "enum": [
+              "Horizontal",
+              "Vertical",
+              "Square"
+            ],
+            "type": "string",
+            "description": "Ratio of the image"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL of the image uploaded on demostatic.criteo.com when deploying and then static.criteo.net",
+            "format": "uri"
+          }
+        },
+        "description": "Entity containing the shape, url and generation method of the image"
       },
       "ImageShape": {
         "required": [
@@ -13844,6 +14320,13 @@
               "type": "string"
             },
             "description": "Array of images as a base-64 encoded string"
+          },
+          "generationMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenerationMethod"
+            },
+            "description": "Optional declarations parallel to base64Strings. When non-empty, the array must have the same length.\r\nEvery file is verified by its content credentials (C2PA): an AI claim found there replaces the declared\r\naiGenerated and aiModified and is stored with declaredBy c2pa. Without an AI claim the declaration is stored\r\nwith declaredBy selfDeclared, and an omitted entry is stored as not AI."
           },
           "landingPageUrl": {
             "type": "string",
@@ -15022,22 +15505,6 @@
         "description": "structure that encapsulates an object that have valid business null values. If the structure is provided (i.e. not null), then the value in it, even null, is provided.",
         "nullable": true
       },
-      "NillableAdSetTargetingRuleV26Q1": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AdSetTargetingRuleV26Q1"
-              }
-            ],
-            "nullable": true
-          }
-        },
-        "description": "structure that encapsulates an object that have valid business null values. If the structure is provided (i.e. not null), then the value in it, even null, is provided.",
-        "nullable": true
-      },
       "NillableAdSetTargetingRuleV27Q1": {
         "type": "object",
         "properties": {
@@ -15125,11 +15592,20 @@
           "content": {
             "type": "string"
           },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": { },
+            "description": "Optional hints about this turn, given by the partner."
+          },
           "role": {
             "type": "string"
           }
         },
-        "description": "Chat message of conversation"
+        "description": "Chat message of conversation",
+        "example": {
+          "role": "user",
+          "content": "I am looking for running shoes."
+        }
       },
       "OnSiteRecoRequest": {
         "required": [
@@ -15146,6 +15622,11 @@
           "adSetId": {
             "type": "integer",
             "description": "Id of the AdSet. This field is optional and is resolved automatically for adsets previously configured.",
+            "format": "int32"
+          },
+          "gumCallerId": {
+            "type": "integer",
+            "description": "Gum callerId in case the userId is a GumId",
             "format": "int32"
           },
           "identityType": {
@@ -15173,7 +15654,14 @@
             "description": "Used to retrieve user events from Criteo trackers."
           }
         },
-        "description": "Recommendation request parameters"
+        "description": "Recommendation request parameters",
+        "example": {
+          "nbRequestedProducts": 3,
+          "partnerId": 123,
+          "adSetId": 456,
+          "identityType": "Gaid",
+          "userId": "00000000-0000-4000-8000-000000000001"
+        }
       },
       "OnSiteRecoRequestConversational": {
         "required": [
@@ -15202,16 +15690,22 @@
             },
             "description": "Conversation between the user and the agent."
           },
+          "gumCallerId": {
+            "type": "integer",
+            "description": "Gum callerId in case the userId is a GumId",
+            "format": "int32"
+          },
           "identityType": {
             "enum": [
               "CtoBundle",
               "Idfa",
               "Gaid",
               "InternalUserId",
-              "AgenticUserId"
+              "AgenticUserId",
+              "GumId"
             ],
             "type": "string",
-            "description": "Type of the user identifier (CtoBundle, Idfa, Gaid, AgenticUserId...) Optional if its type is CtoBundle"
+            "description": "Type of UserId. Defaults to CtoBundle. Mico IDs require IdentityType=AgenticUserId."
           },
           "nbRequestedProducts": {
             "type": "integer",
@@ -15226,16 +15720,33 @@
           "product": {
             "$ref": "#/components/schemas/ProductContext"
           },
+          "userAttributes": {
+            "type": "string",
+            "description": "Free-text profile of the requesting user"
+          },
           "userId": {
             "type": "string",
-            "description": "One user identifier: a Criteo bundle, GAID, IDFA, internal user id, or an agentic partner user id."
+            "description": "One user identifier: a Criteo bundle, GAID, IDFA, internal user id, GumId, or an agentic partner user id."
           },
           "userIdOrigin": {
             "type": "string",
-            "description": "When IdentityType is AgenticUserId, the issuer should recognize themselves with their organization name issued by Criteo."
+            "description": "Issuer of UserId when IdentityType is AgenticUserId. Defaults to Mico."
           }
         },
-        "description": "Conversational recommendation request parameters"
+        "description": "Conversational recommendation request parameters",
+        "example": {
+          "nbRequestedProducts": 3,
+          "partnerId": 123,
+          "adSetId": 456,
+          "identityType": "Gaid",
+          "userId": "00000000-0000-4000-8000-000000000001",
+          "conversation": [
+            {
+              "role": "user",
+              "content": "I am looking for running shoes."
+            }
+          ]
+        }
       },
       "OnSiteRecoResponse": {
         "type": "object",
@@ -15263,7 +15774,21 @@
             "nullable": true
           }
         },
-        "description": "Recommendation response"
+        "description": "Recommendation response",
+        "example": {
+          "products": [
+            {
+              "productExternalId": "shoe-001",
+              "name": "Running shoes",
+              "clickUrl": "https://example.com/products/shoe-001",
+              "imageUrl": "https://example.com/images/shoe-001.jpg",
+              "price": 79.99,
+              "retailPrice": 99.99
+            }
+          ],
+          "extraInfos": [ ],
+          "impressionId": "00000000-0000-4000-8000-000000000002"
+        }
       },
       "Outcome": {
         "type": "object",
@@ -15287,7 +15812,11 @@
             "readOnly": true
           }
         },
-        "description": "A class implementing the body of a response without data of the Criteo API as described in API Guild Guidelines"
+        "description": "The outcome of an API call.",
+        "example": {
+          "warnings": [ ],
+          "errors": [ ]
+        }
       },
       "PaginationMetadata": {
         "type": "object",
@@ -15308,7 +15837,7 @@
         "description": "Pagination applied to the returned collection.",
         "nullable": true
       },
-      "PatchAdSetAttributionConfigurationV26Q1": {
+      "PatchAdSetAttributionConfigurationV27Q1": {
         "type": "object",
         "properties": {
           "attributionMethod": {
@@ -15339,7 +15868,7 @@
         },
         "description": "Patch model for an ad set's attribution configuration."
       },
-      "PatchAdSetBiddingV26Q1": {
+      "PatchAdSetBiddingV27Q1": {
         "type": "object",
         "properties": {
           "bidAmount": {
@@ -15348,7 +15877,7 @@
         },
         "description": "Ad set bidding patch model"
       },
-      "PatchAdSetBudgetV26Q1": {
+      "PatchAdSetBudgetV27Q1": {
         "type": "object",
         "properties": {
           "budgetAmount": {
@@ -15410,7 +15939,7 @@
             "nullable": true
           }
         },
-        "description": "Budget patch model for an ad set. Only provided fields are updated; omitted fields are left unchanged.\r\nSwitching to \"uncapped\": set budgetStrategy to \"uncapped\" and budgetAmount.value to null. Other budget fields (budgetRenewal, budgetDeliverySmoothing, budgetDeliveryWeek, and pacingBehavior) are automatically cleared.\r\nSwitching to \"capped\": set budgetStrategy to \"capped\", budgetAmount.value to a positive number, budgetRenewal to a period, and budgetDeliverySmoothing to a pacing strategy.\r\npacingBehavior can only be set for capped budgets using standard delivery smoothing; \"targetAverageDailyBudget\" also requires monthly renewal.\r\nManual budget updates are not supported when the linked marketing campaign has budget automation enabled."
+        "description": "Budget patch model for an ad set. Only provided fields are updated; omitted fields are left unchanged.\r\nSwitching to \"uncapped\": set budgetStrategy to \"uncapped\" and budgetAmount.value to null. Other budget fields (budgetRenewal, budgetDeliverySmoothing, budgetDeliveryWeek, and pacingBehavior) are automatically cleared.\r\nSwitching to \"capped\": set budgetStrategy to \"capped\", budgetAmount.value to a positive number, budgetRenewal to a period, budgetDeliverySmoothing to a pacing strategy and pacingBehavior if budgetDeliverySmoothing is standard.\r\nManual budget updates are not supported when the linked marketing campaign has budget automation enabled."
       },
       "PatchAdSetCategoryBid": {
         "type": "object",
@@ -15454,6 +15983,17 @@
         },
         "description": "Data model for a Resource"
       },
+      "PatchAdSetCategoryBidResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "description": "Result of AdSetCategoryBid patch operation.",
+        "nullable": true
+      },
       "PatchAdSetCategoryBidResultListResponse": {
         "type": "object",
         "properties": {
@@ -15486,6 +16026,9 @@
       "PatchAdSetCategoryBidResultResource": {
         "type": "object",
         "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/PatchAdSetCategoryBidResult"
+          },
           "id": {
             "type": "string",
             "description": "Id of the entity",
@@ -15542,6 +16085,17 @@
         },
         "description": "Data model for a Resource"
       },
+      "PatchAdSetDisplayMultiplierResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "description": "Result of AdSetDisplayMultiplier patch operation.",
+        "nullable": true
+      },
       "PatchAdSetDisplayMultiplierResultListResponse": {
         "type": "object",
         "properties": {
@@ -15574,6 +16128,9 @@
       "PatchAdSetDisplayMultiplierResultResource": {
         "type": "object",
         "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/PatchAdSetDisplayMultiplierResult"
+          },
           "id": {
             "type": "string",
             "description": "Id of the entity",
@@ -15588,7 +16145,7 @@
         },
         "description": "Data model for a Resource"
       },
-      "PatchAdSetScheduledBudgetCreationV26Q1": {
+      "PatchAdSetScheduledBudgetCreationV27Q1": {
         "required": [
           "startDate"
         ],
@@ -15663,7 +16220,7 @@
         },
         "description": "A budget configuration to schedule on the ad set, becoming active on the specified \"startDate\".\r\nIt contains the same fields as an active-budget patch, plus the required start date.\r\nThe start date must be strictly in the future and unique among the ad set's scheduled budgets.\r\nCreating an \"uncapped\" scheduled budget: set budgetStrategy to \"uncapped\" and omit budgetAmount.\r\nCreating a \"capped\" scheduled budget: set budgetStrategy to \"capped\", budgetAmount to a positive number, budgetRenewal to a period, budgetDeliverySmoothing to a pacing strategy and pacingBehavior if budgetDeliverySmoothing is standard.\r\nManual scheduled budget changes are not supported when the linked marketing campaign has budget automation enabled."
       },
-      "PatchAdSetScheduledBudgetDeletionV26Q1": {
+      "PatchAdSetScheduledBudgetDeletionV27Q1": {
         "required": [
           "id"
         ],
@@ -15677,7 +16234,7 @@
         },
         "description": "Deletion of an existing scheduled budget of the ad set, identified by its \"id\"."
       },
-      "PatchAdSetScheduledBudgetUpdateV26Q1": {
+      "PatchAdSetScheduledBudgetUpdateV27Q1": {
         "required": [
           "id"
         ],
@@ -15755,34 +16312,34 @@
         },
         "description": "A patch of an existing scheduled budget of the ad set, identified by its \"id\".\r\nOnly provided fields are updated; omitted fields are left unchanged.\r\nSwitching to \"uncapped\": set budgetStrategy to \"uncapped\" and budgetAmount.value to null. The explicit null triggers the transition and automatically clears budgetRenewal, budgetDeliverySmoothing, budgetDeliveryWeek, and pacingBehavior.\r\nSwitching to \"capped\": set budgetStrategy to \"capped\", budgetAmount.value to a positive number, budgetRenewal to a period, budgetDeliverySmoothing to a pacing strategy and pacingBehavior if budgetDeliverySmoothing is standard.\r\nManual scheduled budget changes are not supported when the linked marketing campaign has budget automation enabled."
       },
-      "PatchAdSetScheduledBudgetV26Q1": {
+      "PatchAdSetScheduledBudgetV27Q1": {
         "type": "object",
         "properties": {
           "scheduledBudgetCreations": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PatchAdSetScheduledBudgetCreationV26Q1"
+              "$ref": "#/components/schemas/PatchAdSetScheduledBudgetCreationV27Q1"
             },
             "nullable": true
           },
           "scheduledBudgetDeletions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PatchAdSetScheduledBudgetDeletionV26Q1"
+              "$ref": "#/components/schemas/PatchAdSetScheduledBudgetDeletionV27Q1"
             },
             "nullable": true
           },
           "scheduledBudgetUpdates": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PatchAdSetScheduledBudgetUpdateV26Q1"
+              "$ref": "#/components/schemas/PatchAdSetScheduledBudgetUpdateV27Q1"
             },
             "nullable": true
           }
         },
         "description": "Scheduled budget patch model for an ad set. Groups the operations (Create, Update, Delete) on the ad set's scheduled budget."
       },
-      "PatchAdSetSchedulingV26Q1": {
+      "PatchAdSetSchedulingV27Q1": {
         "type": "object",
         "properties": {
           "endDate": {
@@ -15794,17 +16351,32 @@
         },
         "description": "Model for patching ad set scheduling."
       },
-      "PatchAdSetV26Q1": {
+      "PatchAdSetTargetingV27Q1": {
+        "type": "object",
+        "properties": {
+          "deliveryLimitations": {
+            "$ref": "#/components/schemas/AdSetDeliveryLimitationsV27Q1"
+          },
+          "frequencyCapping": {
+            "$ref": "#/components/schemas/NillableAdSetFrequencyCappingV27Q1"
+          },
+          "geoLocation": {
+            "$ref": "#/components/schemas/AdSetGeoLocationV27Q1"
+          }
+        },
+        "description": "Model for patching ad set targeting."
+      },
+      "PatchAdSetV27Q1": {
         "type": "object",
         "properties": {
           "attributionConfiguration": {
-            "$ref": "#/components/schemas/PatchAdSetAttributionConfigurationV26Q1"
+            "$ref": "#/components/schemas/PatchAdSetAttributionConfigurationV27Q1"
           },
           "bidding": {
-            "$ref": "#/components/schemas/PatchAdSetBiddingV26Q1"
+            "$ref": "#/components/schemas/PatchAdSetBiddingV27Q1"
           },
           "budget": {
-            "$ref": "#/components/schemas/PatchAdSetBudgetV26Q1"
+            "$ref": "#/components/schemas/PatchAdSetBudgetV27Q1"
           },
           "name": {
             "type": "string",
@@ -15812,21 +16384,13 @@
             "nullable": true
           },
           "scheduledBudget": {
-            "$ref": "#/components/schemas/PatchAdSetScheduledBudgetV26Q1"
+            "$ref": "#/components/schemas/PatchAdSetScheduledBudgetV27Q1"
           },
           "scheduling": {
-            "$ref": "#/components/schemas/PatchAdSetSchedulingV26Q1"
-          },
-          "serverToServerTrackings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ServerToServerTrackingV26Q1"
-            },
-            "description": "MMP server-to-server tracking URLs. Only allowed for app retargeting ad sets. Replaces the existing URLs when provided, clears them when empty, and leaves them unchanged when omitted",
-            "nullable": true
+            "$ref": "#/components/schemas/PatchAdSetSchedulingV27Q1"
           },
           "targeting": {
-            "$ref": "#/components/schemas/AdSetTargetingV26Q1"
+            "$ref": "#/components/schemas/PatchAdSetTargetingV27Q1"
           }
         },
         "description": "Model for patching an ad set."
@@ -16081,7 +16645,7 @@
           },
           "name": {
             "type": "string",
-            "description": "[optional]  New name that will be associated to the product set"
+            "description": "[optional] New Name of the product set to be patched"
           },
           "rules": {
             "uniqueItems": false,
@@ -16089,58 +16653,13 @@
             "items": {
               "$ref": "#/components/schemas/ProductSetRule"
             },
-            "description": "[optional] New rules that will be associated to the product set"
+            "description": "[optional] New rules of the product set to be patched. They need to pass the product set preview to be patched!"
           }
         },
-        "description": "Entity to update a product set"
-      },
-      "PatchResultCampaignV27Q1ListResponse": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PatchResultCampaignV27Q1ReadResource"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommonProblem"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommonProblem"
-            },
-            "nullable": true,
-            "readOnly": true
-          }
-        },
-        "description": "List of output resources"
-      },
-      "PatchResultCampaignV27Q1ReadResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Id of the entity",
-            "nullable": true,
-            "readOnly": true
-          },
-          "type": {
-            "type": "string",
-            "nullable": true,
-            "readOnly": true,
-            "example": "Campaign"
-          }
-        },
-        "description": "read model data for resources"
+        "description": "Entity to update a product set",
+        "example": {
+          "name": "Updated running shoes"
+        }
       },
       "PlacementsReportQueryMessage": {
         "required": [
@@ -16745,48 +17264,6 @@
         },
         "description": "Defines a product to be inserted or updated."
       },
-      "ProductCategoryFilterV1": {
-        "type": "object",
-        "properties": {
-          "operator": {
-            "enum": [
-              "Unknown",
-              "Equals",
-              "In"
-            ],
-            "type": "string",
-            "description": "Comparison operator for the product category filter",
-            "nullable": true
-          },
-          "values": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductCategoryV1"
-            },
-            "description": "Product categories to compare against",
-            "nullable": true
-          }
-        },
-        "description": "Filter that matches when a product category (identified by its id and level) is among the provided values.",
-        "nullable": true
-      },
-      "ProductCategoryV1": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Identifier of the product category.",
-            "nullable": true
-          },
-          "level": {
-            "type": "integer",
-            "description": "Level of the product category in the hierarchy.",
-            "format": "int32",
-            "nullable": true
-          }
-        },
-        "description": "A product category identified by its id and its level in the hierarchy."
-      },
       "ProductContext": {
         "type": "object",
         "properties": {
@@ -16822,7 +17299,16 @@
             "description": "Product size (e.g., M, 42, 500ml)."
           }
         },
-        "description": "Information about a product used as context for conversational recommendation"
+        "description": "Information about a product used as context for conversational recommendation",
+        "example": {
+          "productId": "shoe-001",
+          "name": "Running shoes",
+          "brand": "Example Brand",
+          "price": {
+            "amount": 79.99,
+            "currency": "EUR"
+          }
+        }
       },
       "ProductFilterConfig": {
         "required": [
@@ -16839,7 +17325,11 @@
           }
         },
         "description": "Entity to create a product filter configuration",
-        "nullable": true
+        "nullable": true,
+        "example": {
+          "adId": "789",
+          "productSetId": "456"
+        }
       },
       "ProductImporterError": {
         "required": [
@@ -16930,7 +17420,11 @@
             "description": "Price currency in ISO 4217 format."
           }
         },
-        "description": "Price information"
+        "description": "Price information",
+        "example": {
+          "amount": 79.99,
+          "currency": "EUR"
+        }
       },
       "ProductReportData": {
         "type": "object",
@@ -17212,7 +17706,7 @@
           },
           "creationDate": {
             "type": "string",
-            "description": "The creation date of the product set (UTC time in ISO8601 format). Example: \"02/25/2022 14:51:26\".\r\nCan be null if the value isn't available."
+            "description": "The creation date of the product set (UTC time in ISO8601 format). Example: \"02/25/2022 14:51:26\"."
           },
           "datasetId": {
             "type": "string",
@@ -17226,7 +17720,8 @@
             "type": "boolean"
           },
           "keepVariantProducts": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Deprecated. Always false. Kept for backward compatibility with clients that require this property."
           },
           "minimumNumberOfProducts": {
             "type": "integer",
@@ -17239,7 +17734,7 @@
           },
           "numberOfProducts": {
             "type": "integer",
-            "description": "The number of products matching the product set.\r\nCan be null for newly created product set.",
+            "description": "The number of products matching the product set.\r\nAlways included, null when unavailable including for newly created product sets.",
             "format": "int32",
             "nullable": true
           },
@@ -17264,7 +17759,27 @@
           }
         },
         "description": "Encapsulate a group of product",
-        "nullable": true
+        "nullable": true,
+        "example": {
+          "datasetId": "123",
+          "name": "Running shoes",
+          "minimumNumberOfProducts": 1,
+          "status": "Valid",
+          "numberOfProducts": 42,
+          "creationDate": "2026-01-15T10:00:00Z",
+          "rules": [
+            {
+              "operator": "IsIn",
+              "field": "Brand",
+              "values": [
+                "Example Brand"
+              ]
+            }
+          ],
+          "clientType": "CGrowth",
+          "keepVariantProducts": false,
+          "isFallbackAllowed": false
+        }
       },
       "ProductSetRule": {
         "type": "object",
@@ -17311,7 +17826,14 @@
             "nullable": true
           }
         },
-        "description": "Encapsulate a product rule"
+        "description": "Encapsulate a product rule",
+        "example": {
+          "operator": "IsIn",
+          "field": "Brand",
+          "values": [
+            "Example Brand"
+          ]
+        }
       },
       "ProductShipping": {
         "type": "object",
@@ -17534,38 +18056,6 @@
           "Overridden"
         ]
       },
-      "ReadAdSetAttributionConfigurationV26Q1": {
-        "type": "object",
-        "properties": {
-          "attributionMethod": {
-            "enum": [
-              "unknown",
-              "criteoAttribution",
-              "lastClick",
-              "postClick",
-              "sftp",
-              "googleAnalytics"
-            ],
-            "type": "string",
-            "description": "Ad set attribution method.\r\nThis defines how certain events (visits, clicks, sales...) are attributed to the ad set.\r\n            \r\nPossible values:\r\n- unknown\r\n- criteoAttribution (default attribution method)\r\n- lastClick\r\n- postClick\r\n- sftp\r\n- googleAnalytics (requires Google Analytics integration)",
-            "nullable": true
-          },
-          "lookbackWindow": {
-            "enum": [
-              "unknown",
-              "30M",
-              "24H",
-              "7D",
-              "30D"
-            ],
-            "type": "string",
-            "description": "The lookback window. Optional, should be specified only for attribution methods PostClick and LastClick.",
-            "nullable": true
-          }
-        },
-        "description": "Read model for an ad set's attribution configuration.\r\n            \r\nThe lookback window is only set for ad sets with an attribution method that is postClick or lastClick.\r\nIt will be null with any other attribution method.",
-        "nullable": true
-      },
       "ReadAdSetAttributionConfigurationV27Q1": {
         "type": "object",
         "properties": {
@@ -17597,35 +18087,6 @@
         "description": "Read model for an ad set's attribution configuration.\r\n            \r\nThe lookback window is only set for ad sets with an attribution method that is postClick or lastClick.\r\nIt will be null with any other attribution method.",
         "nullable": true
       },
-      "ReadAdSetBiddingV26Q1": {
-        "type": "object",
-        "properties": {
-          "bidAmount": {
-            "type": "number",
-            "description": "Decimal value target relating to the `adSetObjective` specified.\r\nMay be `null` for objectives that do not require a target value.\r\nAt most 4 decimals are supported. Additional decimals are rounded.",
-            "format": "double",
-            "nullable": true
-          },
-          "costController": {
-            "enum": [
-              "COS",
-              "maxCPC",
-              "CPI",
-              "CPM",
-              "CPO",
-              "CPSV",
-              "CPV",
-              "dailyBudget",
-              "targetCPM"
-            ],
-            "type": "string",
-            "description": "Cost controller for the ad set.\r\n            \r\nPossible values:\r\n- COS\r\n- maxCPC\r\n- CPI\r\n- CPM\r\n- CPO\r\n- CPSV\r\n- CPV\r\n- dailyBudget\r\n- targetCPM",
-            "nullable": true
-          }
-        },
-        "description": "Ad set bidding read configuration.",
-        "nullable": true
-      },
       "ReadAdSetBiddingV27Q1": {
         "type": "object",
         "properties": {
@@ -17645,7 +18106,8 @@
               "CPSV",
               "CPV",
               "dailyBudget",
-              "targetCPM"
+              "targetCPM",
+              "CPA"
             ],
             "type": "string",
             "description": "Cost controller for the ad set.\r\n            \r\nPossible values:\r\n- COS\r\n- maxCPC\r\n- CPI\r\n- CPM\r\n- CPO\r\n- CPSV\r\n- CPV\r\n- dailyBudget\r\n- targetCPM",
@@ -17653,74 +18115,6 @@
           }
         },
         "description": "Ad set bidding read configuration.",
-        "nullable": true
-      },
-      "ReadAdSetBudgetV26Q1": {
-        "type": "object",
-        "properties": {
-          "budgetAmount": {
-            "type": "number",
-            "description": "Maximum budget amount in the advertiser's currency per renewal period. Required non-null when capped. Must be null when uncapped.",
-            "format": "double",
-            "nullable": true
-          },
-          "budgetDeliverySmoothing": {
-            "enum": [
-              "accelerated",
-              "standard"
-            ],
-            "type": "string",
-            "description": "Pacing strategy for spending the budget within a renewal period. Only applicable when budgetStrategy is \"capped\".\r\n- \"accelerated\": spend pacing is based on delivery efficiency rather than the full budget period.\r\n- \"standard\": spread spending evenly over the renewal period.\r\nWhen budgetStrategy is \"uncapped\", this field is not set (null in read responses, omit in create/patch requests).",
-            "nullable": true
-          },
-          "budgetDeliveryWeek": {
-            "enum": [
-              "undefined",
-              "mondayToSunday",
-              "tuesdayToMonday",
-              "wednesdayToTuesday",
-              "thursdayToWednesday",
-              "fridayToThursday",
-              "saturdayToFriday",
-              "sundayToSaturday"
-            ],
-            "type": "string",
-            "description": "Defines which day-of-week boundaries are used for weekly budget renewal. Only applicable when budgetStrategy is \"capped\", budgetRenewal is \"weekly\", and budgetDeliverySmoothing is \"standard\".\r\n- \"mondayToSunday\", \"tuesdayToMonday\", etc.: the day range over which the weekly budget is paced. Changing this value on the active budget also propagates to all scheduled budgets of the same ad set.\r\n- \"undefined\": used when budgetStrategy is \"uncapped\", when budgetRenewal is not \"weekly\", or when budgetDeliverySmoothing is \"accelerated\".",
-            "nullable": true
-          },
-          "budgetRenewal": {
-            "enum": [
-              "undefined",
-              "daily",
-              "monthly",
-              "lifetime",
-              "weekly"
-            ],
-            "type": "string",
-            "description": "The period over which the budget is spent.\r\n- \"daily\", \"monthly\", \"weekly\": budget resets at the start of each period.\r\n- \"lifetime\": budget covers the entire ad set duration without resetting.\r\n- \"undefined\": only used when budgetStrategy is \"uncapped\" (no renewal applies). Required for capped budgets (must not be \"undefined\").",
-            "nullable": true
-          },
-          "budgetStrategy": {
-            "enum": [
-              "capped",
-              "uncapped"
-            ],
-            "type": "string",
-            "description": "Controls whether the ad set has a spending limit.\r\n- \"capped\": spending is limited to budgetAmount. Requires budgetAmount (non-null), budgetRenewal (not \"undefined\"), and budgetDeliverySmoothing (not null).\r\n- \"uncapped\": no spending limit. budgetAmount is null, budgetRenewal is \"undefined\", and budgetDeliverySmoothing is null.",
-            "nullable": true
-          },
-          "pacingBehavior": {
-            "enum": [
-              "undefined",
-              "targetFullBudget",
-              "targetAverageDailyBudget"
-            ],
-            "type": "string",
-            "description": "Controls how a standard capped budget is paced.\r\n- \"targetFullBudget\": spend toward the full budget amount within the renewal period.\r\n- \"targetAverageDailyBudget\": spend toward an average daily amount. Only supported for capped, standard, monthly budgets.\r\n- \"undefined\": no explicit pacing behavior. Required for uncapped budgets and accelerated budgets.",
-            "nullable": true
-          }
-        },
-        "description": "Budget configuration for an ad set. Controls how much can be spent and how spending is paced.\r\nWhen budgetStrategy is \"capped\": budgetAmount, budgetRenewal, and budgetDeliverySmoothing are all set.\r\nWhen budgetStrategy is \"uncapped\": budgetAmount is null, budgetRenewal is \"undefined\", budgetDeliverySmoothing is null, budgetDeliveryWeek is \"undefined\", and pacingBehavior is \"undefined\".",
         "nullable": true
       },
       "ReadAdSetBudgetV27Q1": {
@@ -17789,84 +18183,6 @@
         },
         "description": "Budget configuration for an ad set. Controls how much can be spent and how spending is paced.\r\nWhen budgetStrategy is \"capped\": budgetAmount, budgetRenewal, and budgetDeliverySmoothing are all set.\r\nWhen budgetStrategy is \"uncapped\": budgetAmount is null, budgetRenewal is \"undefined\", budgetDeliverySmoothing is null, and budgetDeliveryWeek is \"undefined\".",
         "nullable": true
-      },
-      "ReadAdSetScheduledBudgetV26Q1": {
-        "type": "object",
-        "properties": {
-          "budgetAmount": {
-            "type": "number",
-            "description": "Maximum budget amount in the advertiser's currency per renewal period. Non-null when capped. null when uncapped.",
-            "format": "double",
-            "nullable": true
-          },
-          "budgetDeliverySmoothing": {
-            "enum": [
-              "accelerated",
-              "standard"
-            ],
-            "type": "string",
-            "description": "Pacing strategy for spending the budget within a renewal period. Only applicable when budgetStrategy is \"capped\".\r\n- \"accelerated\": spend pacing is based on delivery efficiency rather than the full budget period.\r\n- \"standard\": spread spending evenly over the renewal period.\r\nWhen budgetStrategy is \"uncapped\", this field is not set (null in read responses, omit in create/patch requests).",
-            "nullable": true
-          },
-          "budgetDeliveryWeek": {
-            "enum": [
-              "undefined",
-              "mondayToSunday",
-              "tuesdayToMonday",
-              "wednesdayToTuesday",
-              "thursdayToWednesday",
-              "fridayToThursday",
-              "saturdayToFriday",
-              "sundayToSaturday"
-            ],
-            "type": "string",
-            "description": "Defines which day-of-week boundaries are used for weekly budget renewal. Only applicable when budgetStrategy is \"capped\", budgetRenewal is \"weekly\", and budgetDeliverySmoothing is \"standard\".\r\n- \"mondayToSunday\", \"tuesdayToMonday\", etc.: the day range over which the weekly budget is paced. Changing this value on the active budget also propagates to all scheduled budgets of the same ad set.\r\n- \"undefined\": used when budgetStrategy is \"uncapped\", when budgetRenewal is not \"weekly\", or when budgetDeliverySmoothing is \"accelerated\".",
-            "nullable": true
-          },
-          "budgetRenewal": {
-            "enum": [
-              "undefined",
-              "daily",
-              "monthly",
-              "lifetime",
-              "weekly"
-            ],
-            "type": "string",
-            "description": "The period over which the budget is spent.\r\n- \"daily\", \"monthly\", \"weekly\": budget resets at the start of each period.\r\n- \"lifetime\": budget covers the entire ad set duration without resetting.\r\n- \"undefined\": only used when budgetStrategy is \"uncapped\" (no renewal applies). Required for capped budgets (must not be \"undefined\").",
-            "nullable": true
-          },
-          "budgetStrategy": {
-            "enum": [
-              "capped",
-              "uncapped"
-            ],
-            "type": "string",
-            "description": "Controls whether the ad set has a spending limit.\r\n- \"capped\": spending is limited to budgetAmount. Requires budgetAmount (non-null), budgetRenewal (not \"undefined\"), and budgetDeliverySmoothing (not null).\r\n- \"uncapped\": no spending limit. budgetAmount is null, budgetRenewal is \"undefined\", and budgetDeliverySmoothing is null.",
-            "nullable": true
-          },
-          "id": {
-            "type": "string",
-            "description": "Identifier of the scheduled budget.",
-            "nullable": true
-          },
-          "pacingBehavior": {
-            "enum": [
-              "undefined",
-              "targetFullBudget",
-              "targetAverageDailyBudget"
-            ],
-            "type": "string",
-            "description": "Controls how a standard capped budget is paced.\r\n- \"targetFullBudget\": spend toward the full budget amount within the renewal period.\r\n- \"targetAverageDailyBudget\": spend toward an average daily amount. Only supported for capped, standard, monthly budgets.\r\n- \"undefined\": no explicit pacing behavior. Use for uncapped or accelerated budgets, or omit pacingBehavior.",
-            "nullable": true
-          },
-          "startDate": {
-            "type": "string",
-            "description": "Advertiser-local calendar date when the scheduled budget becomes active.",
-            "format": "date",
-            "nullable": true
-          }
-        },
-        "description": "A budget configuration scheduled to replace the ad set's active budget on the specified \"startDate\".\r\nIt contains the same fields as the active budget, plus the scheduled budget identifier and start date."
       },
       "ReadAdSetScheduledBudgetV27Q1": {
         "type": "object",
@@ -17946,45 +18262,6 @@
         },
         "description": "A budget configuration scheduled to replace the ad set's active budget on the specified \"startDate\".\r\nIt contains the same fields as the active budget, plus the scheduled budget identifier and start date."
       },
-      "ReadAdSetScheduleV26Q1": {
-        "type": "object",
-        "properties": {
-          "activationStatus": {
-            "enum": [
-              "on",
-              "off"
-            ],
-            "type": "string",
-            "description": "Activation status of the ad set, i.e. whether the consumer wants it to deliver",
-            "nullable": true
-          },
-          "deliveryStatus": {
-            "enum": [
-              "draft",
-              "inactive",
-              "live",
-              "notLive",
-              "pausing",
-              "paused",
-              "scheduled",
-              "ended",
-              "notDelivering",
-              "archived"
-            ],
-            "type": "string",
-            "description": "Delivery status of the ad set, i.e. whether the ad set is delivering.\r\n            \r\nPossible values:\r\n- draft\r\n- inactive\r\n- live\r\n- notLive\r\n- pausing\r\n- paused\r\n- scheduled\r\n- ended\r\n- notDelivering\r\n- archived",
-            "nullable": true
-          },
-          "endDate": {
-            "$ref": "#/components/schemas/NillableDateTime"
-          },
-          "startDate": {
-            "$ref": "#/components/schemas/NillableDateTime"
-          }
-        },
-        "description": "Ad set schedule read model",
-        "nullable": true
-      },
       "ReadAdSetScheduleV27Q1": {
         "type": "object",
         "properties": {
@@ -18040,214 +18317,12 @@
         "description": "Ad set targeting options.",
         "nullable": true
       },
-      "ReadAdSetV26Q1": {
-        "type": "object",
-        "properties": {
-          "adSetType": {
-            "enum": [
-              "standard",
-              "appRetargeting",
-              "unknown"
-            ],
-            "type": "string",
-            "description": "Type of the ad set.\r\nNot returned when field projection (meta.fields) is used in a search.",
-            "nullable": true
-          },
-          "advertiserId": {
-            "type": "string",
-            "description": "Advertiser id of the campaign this ad set belongs to\r\nThis value is a string-encoded integer.",
-            "nullable": true
-          },
-          "attributionConfiguration": {
-            "$ref": "#/components/schemas/ReadAdSetAttributionConfigurationV26Q1"
-          },
-          "bidding": {
-            "$ref": "#/components/schemas/ReadAdSetBiddingV26Q1"
-          },
-          "budget": {
-            "$ref": "#/components/schemas/ReadAdSetBudgetV26Q1"
-          },
-          "campaignId": {
-            "type": "string",
-            "description": "Campaign id this ad set belongs to.\r\n            \r\nThis is a key to a MarketingCampaign entity, which can be retrieved using the MarketingCampaigns endpoints.\r\nThis value is a string-encoded integer.",
-            "nullable": true
-          },
-          "datasetId": {
-            "type": "string",
-            "description": "Dataset id of this ad set\r\nThis value is a string-encoded integer.",
-            "nullable": true
-          },
-          "destinationEnvironment": {
-            "enum": [
-              "undefined",
-              "web",
-              "app"
-            ],
-            "type": "string",
-            "description": "The environment that an ad click will lead a user to.\r\n            \r\nPossible values:\r\n- undefined: the ad set does not specify its destination environment\r\n- web: the ad set lead users to a web page\r\n- app: the ad set lead users to an app",
-            "nullable": true
-          },
-          "mediaType": {
-            "enum": [
-              "display",
-              "video"
-            ],
-            "type": "string",
-            "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "description": "Name of the ad set",
-            "nullable": true
-          },
-          "objective": {
-            "enum": [
-              "customAction",
-              "clicks",
-              "conversions",
-              "displays",
-              "appPromotion",
-              "revenue",
-              "storeConversions",
-              "value",
-              "reach",
-              "visits",
-              "videoViews"
-            ],
-            "type": "string",
-            "description": "Ad set objective.\r\n            \r\nPossible values:\r\n- customAction (previously \"Actions\")\r\n- clicks\r\n- conversions\r\n- displays\r\n- appPromotion (previously \"Installs\")\r\n- revenue\r\n- storeConversions\r\n- value\r\n- reach (previously \"ViewedImpressions\")\r\n- visits\r\n- videoViews (previously \"CompletedVideoViews\")",
-            "nullable": true
-          },
-          "schedule": {
-            "$ref": "#/components/schemas/ReadAdSetScheduleV26Q1"
-          },
-          "scheduledBudgets": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReadAdSetScheduledBudgetV26Q1"
-            },
-            "nullable": true
-          },
-          "serverToServerTrackings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ServerToServerTrackingV26Q1"
-            },
-            "description": "MMP / server-to-server tracking URLs. Always present on GET ad-sets/{id} (null when not app retargeting, empty, or unavailable).\r\nAlways omitted on search.",
-            "nullable": true
-          },
-          "targeting": {
-            "$ref": "#/components/schemas/AdSetTargetingV26Q1"
-          },
-          "videoChannel": {
-            "enum": [
-              "olv",
-              "ctv"
-            ],
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "description": "Ad set read model.\r\n            \r\nThe ad set is the configuration unit that defines ads delivery. Its binds together the objective, budget,\r\nscheduling, targeting options and ads.",
-        "nullable": true
-      },
-      "ReadAdSetV27Q1": {
-        "type": "object",
-        "properties": {
-          "advertiserId": {
-            "type": "string",
-            "description": "Advertiser id of the campaign this ad set belongs to\r\nThis value is a string-encoded integer.",
-            "nullable": true
-          },
-          "attributionConfiguration": {
-            "$ref": "#/components/schemas/ReadAdSetAttributionConfigurationV27Q1"
-          },
-          "bidding": {
-            "$ref": "#/components/schemas/ReadAdSetBiddingV27Q1"
-          },
-          "budget": {
-            "$ref": "#/components/schemas/ReadAdSetBudgetV27Q1"
-          },
-          "campaignId": {
-            "type": "string",
-            "description": "Campaign id this ad set belongs to.\r\n            \r\nThis is a key to a MarketingCampaign entity, which can be retrieved using the MarketingCampaigns endpoints.\r\nThis value is a string-encoded integer.",
-            "nullable": true
-          },
-          "datasetId": {
-            "type": "string",
-            "description": "Dataset id of this ad set\r\nThis value is a string-encoded integer.",
-            "nullable": true
-          },
-          "destinationEnvironment": {
-            "enum": [
-              "undefined",
-              "web",
-              "app"
-            ],
-            "type": "string",
-            "description": "The environment that an ad click will lead a user to.\r\n            \r\nPossible values:\r\n- undefined: the ad set does not specify its destination environment\r\n- web: the ad set lead users to a web page\r\n- app: the ad set lead users to an app",
-            "nullable": true
-          },
-          "mediaType": {
-            "enum": [
-              "display",
-              "video"
-            ],
-            "type": "string",
-            "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "description": "Name of the ad set",
-            "nullable": true
-          },
-          "objective": {
-            "enum": [
-              "customAction",
-              "clicks",
-              "conversions",
-              "displays",
-              "appPromotion",
-              "revenue",
-              "storeConversions",
-              "value",
-              "reach",
-              "visits",
-              "videoViews",
-              "qualifiedReach"
-            ],
-            "type": "string",
-            "description": "Ad set objective.\r\n            \r\nPossible values:\r\n- customAction (previously \"Actions\")\r\n- clicks\r\n- conversions\r\n- displays\r\n- appPromotion (previously \"Installs\")\r\n- revenue\r\n- storeConversions\r\n- value\r\n- reach (previously \"ViewedImpressions\")\r\n- qualifiedReach\r\n- visits\r\n- videoViews (previously \"CompletedVideoViews\")",
-            "nullable": true
-          },
-          "schedule": {
-            "$ref": "#/components/schemas/ReadAdSetScheduleV27Q1"
-          },
-          "scheduledBudgets": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReadAdSetScheduledBudgetV27Q1"
-            },
-            "nullable": true
-          },
-          "targeting": {
-            "$ref": "#/components/schemas/ReadAdSetTargetingV27Q1"
-          },
-          "videoChannel": {
-            "enum": [
-              "olv",
-              "ctv"
-            ],
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "description": "Ad set read model.\r\n            \r\nThe ad set is the configuration unit that defines ads delivery. Its binds together the objective, budget,\r\nscheduling, targeting options and ads.",
-        "nullable": true
-      },
       "ReadModelAdSetId": {
         "type": "object",
         "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/AdSetId"
+          },
           "id": {
             "type": "string",
             "description": "Id of the entity",
@@ -18259,70 +18334,6 @@
             "nullable": true,
             "readOnly": true,
             "example": "AdSetId"
-          }
-        },
-        "description": "read model data for resources"
-      },
-      "ReadModelAdSetIdV26Q1": {
-        "type": "object",
-        "properties": {
-          "attributes": {
-            "$ref": "#/components/schemas/AdSetIdV26Q1"
-          },
-          "id": {
-            "type": "string",
-            "description": "Id of the entity",
-            "nullable": true,
-            "readOnly": true
-          },
-          "type": {
-            "type": "string",
-            "nullable": true,
-            "readOnly": true,
-            "example": "AdSetIdV26Q1"
-          }
-        },
-        "description": "read model data for resources"
-      },
-      "ReadModelReadAdSetV26Q1": {
-        "type": "object",
-        "properties": {
-          "attributes": {
-            "$ref": "#/components/schemas/ReadAdSetV26Q1"
-          },
-          "id": {
-            "type": "string",
-            "description": "Id of the entity",
-            "nullable": true,
-            "readOnly": true
-          },
-          "type": {
-            "type": "string",
-            "nullable": true,
-            "readOnly": true,
-            "example": "ReadAdSetV26Q1"
-          }
-        },
-        "description": "read model data for resources",
-        "nullable": true
-      },
-      "ReadModelReadAdSetV27Q1": {
-        "type": "object",
-        "properties": {
-          "attributes": {
-            "$ref": "#/components/schemas/ReadAdSetV27Q1"
-          },
-          "id": {
-            "type": "string",
-            "description": "Id of the entity",
-            "nullable": true,
-            "readOnly": true
-          },
-          "type": {
-            "type": "string",
-            "nullable": true,
-            "readOnly": true,
-            "example": "ReadAdSetV27Q1"
           }
         },
         "description": "read model data for resources"
@@ -18546,7 +18557,7 @@
           },
           "brand": {
             "type": "string",
-            "description": "Product brand.",
+            "description": "Product brand",
             "nullable": true
           },
           "clickUrl": {
@@ -18596,12 +18607,12 @@
               "Relevant"
             ],
             "type": "string",
-            "description": "Product Relevance label",
+            "description": "Product Relevance label. This field will be set to Similar by default when the label is not available.",
             "nullable": true
           },
           "relevancyScore": {
             "type": "number",
-            "description": "Product Relevancy score",
+            "description": "Product Relevancy score. This field will be set to 0 by default when the scores are not available.",
             "format": "double",
             "nullable": true
           },
@@ -18612,7 +18623,15 @@
             "nullable": true
           }
         },
-        "description": "Represents a recommended product."
+        "description": "Represents a recommended product.",
+        "example": {
+          "productExternalId": "shoe-001",
+          "name": "Running shoes",
+          "clickUrl": "https://example.com/products/shoe-001",
+          "imageUrl": "https://example.com/images/shoe-001.jpg",
+          "price": 79.99,
+          "retailPrice": 99.99
+        }
       },
       "RecommendSegmentsData": {
         "required": [
@@ -19073,13 +19092,13 @@
         },
         "description": "List of input resources"
       },
-      "RequestsPatchAdSetV26Q1": {
+      "RequestsPatchAdSetV27Q1": {
         "type": "object",
         "properties": {
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/WriteModelPatchAdSetV26Q1"
+              "$ref": "#/components/schemas/WriteModelPatchAdSetV27Q1"
             },
             "nullable": true
           }
@@ -19203,7 +19222,37 @@
             "readOnly": true
           }
         },
-        "description": "A class implementing the response  of the Criteo API as described in API Guild Guidelines with collection of entities as body"
+        "description": "A top-level object that encapsulates a Criteo API response for several entities.",
+        "example": {
+          "data": [
+            {
+              "type": "ProductSet",
+              "attributes": {
+                "datasetId": "123",
+                "name": "Running shoes",
+                "minimumNumberOfProducts": 1,
+                "status": "Valid",
+                "numberOfProducts": 42,
+                "creationDate": "2026-01-15T10:00:00.0000000+00:00",
+                "rules": [
+                  {
+                    "operator": "IsIn",
+                    "field": "Brand",
+                    "values": [
+                      "Example Brand"
+                    ]
+                  }
+                ],
+                "clientType": "CGrowth",
+                "keepVariantProducts": false,
+                "isFallbackAllowed": false
+              },
+              "id": "456"
+            }
+          ],
+          "warnings": [ ],
+          "errors": [ ]
+        }
       },
       "ResourceInputOfAdWrite": {
         "type": "object",
@@ -19397,6 +19446,7 @@
           },
           "id": {
             "type": "string",
+            "description": "Unique identifier of this resource.",
             "nullable": true
           },
           "type": {
@@ -19404,8 +19454,32 @@
             "nullable": true
           }
         },
-        "description": "A class that represents an entity in a guild compliant way",
-        "nullable": true
+        "description": "A class that represents a domain entity exposed by an API.",
+        "nullable": true,
+        "example": {
+          "type": "ProductSet",
+          "attributes": {
+            "datasetId": "123",
+            "name": "Running shoes",
+            "minimumNumberOfProducts": 1,
+            "status": "Valid",
+            "numberOfProducts": 42,
+            "creationDate": "2026-01-15T10:00:00.0000000+00:00",
+            "rules": [
+              {
+                "operator": "IsIn",
+                "field": "Brand",
+                "values": [
+                  "Example Brand"
+                ]
+              }
+            ],
+            "clientType": "CGrowth",
+            "keepVariantProducts": false,
+            "isFallbackAllowed": false
+          },
+          "id": "456"
+        }
       },
       "ResourceOfUpdateCoupon": {
         "type": "object",
@@ -19550,32 +19624,35 @@
             "readOnly": true
           }
         },
-        "description": "A class implementing the response of the Criteo API as described in API Guild Guidelines with a single entity as body"
-      },
-      "ResponseReadAdSetV26Q1": {
-        "type": "object",
-        "properties": {
+        "description": "A top-level object that encapsulates a Criteo API response for a single entity.",
+        "example": {
           "data": {
-            "$ref": "#/components/schemas/ReadModelReadAdSetV26Q1"
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommonProblem"
+            "type": "ProductSet",
+            "attributes": {
+              "datasetId": "123",
+              "name": "Running shoes",
+              "minimumNumberOfProducts": 1,
+              "status": "Valid",
+              "numberOfProducts": 42,
+              "creationDate": "2026-01-15T10:00:00.0000000+00:00",
+              "rules": [
+                {
+                  "operator": "IsIn",
+                  "field": "Brand",
+                  "values": [
+                    "Example Brand"
+                  ]
+                }
+              ],
+              "clientType": "CGrowth",
+              "keepVariantProducts": false,
+              "isFallbackAllowed": false
             },
-            "nullable": true,
-            "readOnly": true
+            "id": "456"
           },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommonProblem"
-            },
-            "nullable": true,
-            "readOnly": true
-          }
-        },
-        "description": "output resource"
+          "warnings": [ ],
+          "errors": [ ]
+        }
       },
       "ResponsesAdSetId": {
         "type": "object",
@@ -19584,66 +19661,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReadModelAdSetId"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommonProblem"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommonProblem"
-            },
-            "nullable": true,
-            "readOnly": true
-          }
-        },
-        "description": "List of output resources"
-      },
-      "ResponsesAdSetIdV26Q1": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReadModelAdSetIdV26Q1"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "errors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommonProblem"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommonProblem"
-            },
-            "nullable": true,
-            "readOnly": true
-          }
-        },
-        "description": "List of output resources"
-      },
-      "ResponsesReadAdSetV27Q1": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReadModelReadAdSetV27Q1"
             },
             "nullable": true,
             "readOnly": true
@@ -19751,6 +19768,15 @@
         },
         "description": "Settings to target users based on its type and days since last visit.",
         "nullable": true
+      },
+      "SearchAudienceSegmentV2Request": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AudienceSegmentSearchEntityV2Resource"
+          }
+        },
+        "description": "A top-level object that encapsulates a Criteo API request for a single value."
       },
       "SegmentConfigurationV1": {
         "required": [
@@ -20112,28 +20138,55 @@
         },
         "description": "A top-level object that encapsulates a Criteo API request for a single value."
       },
-      "ServerToServerTrackingV26Q1": {
+      "ServerToServerTrackingV27Q1": {
         "type": "object",
         "properties": {
+          "environments": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ios",
+                "android",
+                "web",
+                "other",
+                "offline",
+                "unknown"
+              ],
+              "type": "string",
+              "description": "Environment a server-to-server tracking URL applies to.\r\n            \r\nPossible values:\r\n- ios: iOS apps\r\n- android: Android apps\r\n- web: web pages\r\n- other: any other environment\r\n- offline: offline\r\n- unknown: an environment that is not exposed by the public API"
+            },
+            "description": "Environments the URL applies to, as stored. Usually web, other and the app environment of the ad set's operating system.",
+            "nullable": true
+          },
           "url": {
             "type": "string",
             "nullable": true
           }
         },
-        "description": "Server-to-server (MMP) tracking URL for an app retargeting ad set."
+        "description": "Server-to-server (MMP) tracking URL of an app retargeting ad set, with the environments it applies to."
       },
       "SetAdSetTargetingDealIds": {
         "type": "object",
         "properties": {
           "dealIds": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DealId"
-            }
+            },
+            "description": "Deal ids to target on the ad set.",
+            "nullable": true
           }
         },
-        "description": "deal ids targeting writing model",
+        "additionalProperties": false,
+        "description": "Deal id targeting to set on an ad set.",
+        "example": {
+          "dealIds": [
+            {
+              "dealIdentifier": "DEAL-2026-001",
+              "supplyVendorId": "1"
+            }
+          ]
+        },
         "x-criteo-canonical": {
           "infoType": "entity"
         }
@@ -20145,7 +20198,21 @@
             "$ref": "#/components/schemas/SetAdSetTargetingDealIdsResource"
           }
         },
-        "description": "Represents an API request message containing the usual valueResource data field,\r\ni.e. data is not an entity (no id). This can be used for association objects."
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API request for a single value",
+        "example": {
+          "data": {
+            "type": "SetAdSetTargetingDealIds",
+            "attributes": {
+              "dealIds": [
+                {
+                  "dealIdentifier": "DEAL-2026-001",
+                  "supplyVendorId": "1"
+                }
+              ]
+            }
+          }
+        }
       },
       "SetAdSetTargetingDealIdsResource": {
         "type": "object",
@@ -20154,28 +20221,48 @@
             "$ref": "#/components/schemas/SetAdSetTargetingDealIds"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "description": "Type of the resource.",
+            "nullable": true,
+            "example": "SetAdSetTargetingDealIds"
           }
         },
-        "description": "A class that represents a ValueType in a guild compliant way"
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "example": {
+          "type": "SetAdSetTargetingDealIds",
+          "attributes": {
+            "dealIds": [
+              {
+                "dealIdentifier": "DEAL-2026-001",
+                "supplyVendorId": "1"
+              }
+            ]
+          }
+        }
       },
       "SetAdSetTargetingVideoPositioning": {
         "type": "object",
         "properties": {
           "includeNotRewarded": {
             "type": "boolean",
-            "description": "Should target inventory marked as not rewarded?"
+            "description": "Whether inventory marked as not rewarded is targeted.",
+            "nullable": true,
+            "example": true
           },
           "includeRewarded": {
             "type": "boolean",
-            "description": "Should target inventory marked as rewarded?"
+            "description": "Whether inventory marked as rewarded is targeted.",
+            "nullable": true,
+            "example": true
           },
           "includeUnknownRewarded": {
             "type": "boolean",
-            "description": "Should target inventory which rewarded status is unknown?"
+            "description": "Whether inventory with an unknown rewarded status is targeted.",
+            "nullable": true,
+            "example": false
           },
           "playbackMethod": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -20186,18 +20273,26 @@
                 "EnteringViewportSoundOn",
                 "EnteringViewportSoundOff"
               ],
-              "type": "string"
-            }
+              "type": "string",
+              "description": "Playback method of a video."
+            },
+            "description": "Playback methods of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "AutoSoundOn"
+            ]
           },
           "skippable": {
             "enum": [
               "Required",
               "Blocked"
             ],
-            "type": "string"
+            "type": "string",
+            "description": "Whether skippable videos are required or blocked.",
+            "nullable": true,
+            "example": "Required"
           },
           "videoAspectRatio": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -20205,11 +20300,16 @@
                 "Square",
                 "Vertical"
               ],
-              "type": "string"
-            }
+              "type": "string",
+              "description": "Aspect ratio of a video."
+            },
+            "description": "Aspect ratios of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "Horizontal"
+            ]
           },
           "videoInStreamPosition": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -20217,11 +20317,16 @@
                 "MidRoll",
                 "PostRoll"
               ],
-              "type": "string"
-            }
+              "type": "string",
+              "description": "In-stream position of a video."
+            },
+            "description": "In-stream positions of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "PreRoll"
+            ]
           },
           "videoPlayerSize": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -20230,11 +20335,16 @@
                 "Large",
                 "ExtraLarge"
               ],
-              "type": "string"
-            }
+              "type": "string",
+              "description": "Player size of a video."
+            },
+            "description": "Player sizes of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "Large"
+            ]
           },
           "videoPlcmt": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "enum": [
@@ -20243,11 +20353,39 @@
                 "Interstitial",
                 "NoContentStandalone"
               ],
-              "type": "string"
-            }
+              "type": "string",
+              "description": "Placement (plcmt) of a video."
+            },
+            "description": "Placements (plcmt) of the inventory to target.",
+            "nullable": true,
+            "example": [
+              "InStream"
+            ]
           }
         },
-        "description": "Video positioning targeting writing model",
+        "additionalProperties": false,
+        "description": "Video positioning targeting to set on an ad set.",
+        "example": {
+          "videoPlcmt": [
+            "InStream"
+          ],
+          "playbackMethod": [
+            "AutoSoundOn"
+          ],
+          "skippable": "Required",
+          "videoInStreamPosition": [
+            "PreRoll"
+          ],
+          "videoPlayerSize": [
+            "Large"
+          ],
+          "videoAspectRatio": [
+            "Horizontal"
+          ],
+          "includeRewarded": true,
+          "includeNotRewarded": true,
+          "includeUnknownRewarded": false
+        },
         "x-criteo-canonical": {
           "infoType": "entity"
         }
@@ -20259,7 +20397,34 @@
             "$ref": "#/components/schemas/SetAdSetTargetingVideoPositioningResource"
           }
         },
-        "description": "Represents an API request message containing the usual valueResource data field,\r\ni.e. data is not an entity (no id). This can be used for association objects."
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API request for a single value",
+        "example": {
+          "data": {
+            "type": "SetAdSetTargetingVideoPositioning",
+            "attributes": {
+              "videoPlcmt": [
+                "InStream"
+              ],
+              "playbackMethod": [
+                "AutoSoundOn"
+              ],
+              "skippable": "Required",
+              "videoInStreamPosition": [
+                "PreRoll"
+              ],
+              "videoPlayerSize": [
+                "Large"
+              ],
+              "videoAspectRatio": [
+                "Horizontal"
+              ],
+              "includeRewarded": true,
+              "includeNotRewarded": true,
+              "includeUnknownRewarded": false
+            }
+          }
+        }
       },
       "SetAdSetTargetingVideoPositioningResource": {
         "type": "object",
@@ -20268,10 +20433,38 @@
             "$ref": "#/components/schemas/SetAdSetTargetingVideoPositioning"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "description": "Type of the resource.",
+            "nullable": true,
+            "example": "SetAdSetTargetingVideoPositioning"
           }
         },
-        "description": "A class that represents a ValueType in a guild compliant way"
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for a single value",
+        "example": {
+          "type": "SetAdSetTargetingVideoPositioning",
+          "attributes": {
+            "videoPlcmt": [
+              "InStream"
+            ],
+            "playbackMethod": [
+              "AutoSoundOn"
+            ],
+            "skippable": "Required",
+            "videoInStreamPosition": [
+              "PreRoll"
+            ],
+            "videoPlayerSize": [
+              "Large"
+            ],
+            "videoAspectRatio": [
+              "Horizontal"
+            ],
+            "includeRewarded": true,
+            "includeNotRewarded": true,
+            "includeUnknownRewarded": false
+          }
+        }
       },
       "ShowcaseAttributes": {
         "type": "object",
@@ -20379,6 +20572,9 @@
         ],
         "type": "object",
         "properties": {
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
+          },
           "shape": {
             "type": "string",
             "description": "Shape of the branding image.\r\nPossible values are \"Horizontal\", \"Vertical\", \"Square\"."
@@ -20625,6 +20821,23 @@
         },
         "description": "Creative-level social metadata for Meta and TikTok placements.",
         "nullable": true
+      },
+      "StaticImageItem": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL of the image",
+            "format": "uri"
+          }
+        },
+        "description": "Entity containing the url and generation method of a static image"
       },
       "StatisticsOkResponse": {
         "type": "object",
@@ -21113,11 +21326,17 @@
         "properties": {
           "name": {
             "type": "string",
-            "nullable": true
+            "description": "Name of the supply vendor.",
+            "nullable": true,
+            "example": "Google"
           }
         },
-        "description": "Supply Vendor model",
+        "additionalProperties": false,
+        "description": "A supply vendor available for targeting.",
         "nullable": true,
+        "example": {
+          "name": "Google"
+        },
         "x-criteo-canonical": {
           "infoType": "entity"
         }
@@ -21126,33 +21345,45 @@
         "type": "object",
         "properties": {
           "data": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SupplyVendorResource"
             },
+            "description": "The resources returned by the operation.",
             "nullable": true
           },
           "errors": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Errors raised by the operation.",
             "nullable": true,
             "readOnly": true
           },
           "warnings": {
-            "uniqueItems": false,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CommonProblem"
             },
+            "description": "Warnings raised by the operation.",
             "nullable": true,
             "readOnly": true
           }
         },
-        "description": "A class implementing the response  of the Criteo API as described in API Guild Guidelines with collection of entities as body"
+        "additionalProperties": false,
+        "description": "A top-level object that encapsulates a Criteo API response for several entities",
+        "example": {
+          "data": [
+            {
+              "attributes": {
+                "name": "Google"
+              },
+              "id": "1",
+              "type": "SupplyVendor"
+            }
+          ]
+        }
       },
       "SupplyVendorResource": {
         "type": "object",
@@ -21162,14 +21393,26 @@
           },
           "id": {
             "type": "string",
-            "nullable": true
+            "description": "Id of the resource.",
+            "nullable": true,
+            "example": "1"
           },
           "type": {
             "type": "string",
-            "nullable": true
+            "description": "Type of the resource.",
+            "nullable": true,
+            "example": "SupplyVendor"
           }
         },
-        "description": "A class that represents an entity in a guild compliant way"
+        "additionalProperties": false,
+        "description": "A class that represents a domain entity exposed by an API",
+        "example": {
+          "attributes": {
+            "name": "Google"
+          },
+          "id": "1",
+          "type": "SupplyVendor"
+        }
       },
       "Tag": {
         "type": "object",
@@ -21216,6 +21459,68 @@
           }
         },
         "description": "Represents either an allowlisting or a blocklisting rule",
+        "nullable": true
+      },
+      "TemplateBasedCreateV2": {
+        "required": [
+          "configuration",
+          "templateId",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "configuration": {
+            "type": "object",
+            "description": "The settings chosen by the advertiser. The template defines what can be configured."
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Identifier of the registered template."
+          },
+          "version": {
+            "type": "integer",
+            "description": "Version of the registered template used to validate and translate the configuration.",
+            "format": "int32"
+          }
+        },
+        "description": "Settings to target users based on a registered template."
+      },
+      "TemplateBasedUpdateV2": {
+        "type": "object",
+        "properties": {
+          "configuration": {
+            "type": "object",
+            "description": "The settings chosen by the advertiser. Only provided top-level fields are updated."
+          },
+          "version": {
+            "type": "integer",
+            "description": "Version of the registered template. If omitted, the version already stored on the segment is used.",
+            "format": "int32"
+          }
+        },
+        "description": "Settings to target users based on a registered template.\r\nThe template a segment was created from cannot be changed, so only the version and configuration can be updated."
+      },
+      "TemplateBasedV2": {
+        "type": "object",
+        "properties": {
+          "configuration": {
+            "type": "object",
+            "description": "The settings chosen by the advertiser. The template defines what can be configured.",
+            "nullable": true
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Identifier of the registered template.",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "description": "Version of the registered template used to validate and translate the configuration.",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "description": "Settings to target users based on a registered template.",
         "nullable": true
       },
       "TransactionsReportQueryMessage": {
@@ -21436,6 +21741,18 @@
           "Scheduled"
         ]
       },
+      "UpdateAudienceSegmentV2ListRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudienceSegmentUpdateEntityV2Resource"
+            }
+          }
+        },
+        "description": "A top-level object that encapsulates a Criteo API request for several entities."
+      },
       "UpdateCoupon": {
         "required": [
           "startDate"
@@ -21530,7 +21847,22 @@
             "readOnly": true
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API response for several values."
+        "description": "A top-level object that encapsulates a Criteo API response for several values.",
+        "example": {
+          "data": [
+            {
+              "type": "BoostedAdProductSet",
+              "attributes": {
+                "adId": "789",
+                "productSetId": "456",
+                "boostingFactor": 1.23,
+                "modificationDate": "2026-01-15T10:00:00.0000000+00:00"
+              }
+            }
+          ],
+          "warnings": [ ],
+          "errors": [ ]
+        }
       },
       "ValueResourceCollectionOutcomeOfProductFilterConfig": {
         "type": "object",
@@ -21559,7 +21891,20 @@
             "readOnly": true
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API response for several values."
+        "description": "A top-level object that encapsulates a Criteo API response for several values.",
+        "example": {
+          "data": [
+            {
+              "type": "ProductFilterConfig",
+              "attributes": {
+                "adId": "789",
+                "productSetId": "456"
+              }
+            }
+          ],
+          "warnings": [ ],
+          "errors": [ ]
+        }
       },
       "ValueResourceInputOfBoostingConfigurationRequest": {
         "type": "object",
@@ -21568,7 +21913,15 @@
             "$ref": "#/components/schemas/ValueResourceOfBoostingConfigurationRequest"
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API request for a single value."
+        "description": "A top-level object that encapsulates a Criteo API request for a single value.",
+        "example": {
+          "data": {
+            "type": "BoostingConfigurationRequest",
+            "attributes": {
+              "boostingFactor": 1.23
+            }
+          }
+        }
       },
       "ValueResourceInputOfCreateProductFilterRequest": {
         "type": "object",
@@ -21577,7 +21930,15 @@
             "$ref": "#/components/schemas/ValueResourceOfCreateProductFilterRequest"
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API request for a single value."
+        "description": "A top-level object that encapsulates a Criteo API request for a single value.",
+        "example": {
+          "data": {
+            "type": "CreateProductFilterRequest",
+            "attributes": {
+              "productSetId": "456"
+            }
+          }
+        }
       },
       "ValueResourceInputOfCreateProductSetRequest": {
         "type": "object",
@@ -21586,20 +21947,20 @@
             "$ref": "#/components/schemas/ValueResourceOfCreateProductSetRequest"
           }
         },
-        "description": "Represents an API request message containing the usual valueResource data field,\r\ni.e. data is not an entity (no id). This can be used for association objects.",
+        "description": "A top-level object that encapsulates a Criteo API request for a single value.",
         "example": {
           "data": {
             "type": "CreateProductSetRequest",
             "attributes": {
-              "datasetId": "0",
-              "name": "My Product Set",
+              "datasetId": "123",
+              "name": "Running shoes",
               "isDraft": true,
               "rules": [
                 {
                   "operator": "IsIn",
                   "field": "Brand",
                   "values": [
-                    "MyBrand"
+                    "Example Brand"
                   ]
                 }
               ]
@@ -21614,7 +21975,15 @@
             "$ref": "#/components/schemas/ValueResourceOfPatchProductSetRequest"
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API request for a single value"
+        "description": "A top-level object that encapsulates a Criteo API request for a single value.",
+        "example": {
+          "data": {
+            "type": "PatchProductSetRequest",
+            "attributes": {
+              "name": "Updated running shoes"
+            }
+          }
+        }
       },
       "ValueResourceOfBoostedAdProductSet": {
         "type": "object",
@@ -21628,7 +21997,16 @@
           }
         },
         "description": "A top-level object that encapsulates a Criteo API response for a single value.",
-        "nullable": true
+        "nullable": true,
+        "example": {
+          "type": "BoostedAdProductSet",
+          "attributes": {
+            "adId": "789",
+            "productSetId": "456",
+            "boostingFactor": 1.23,
+            "modificationDate": "2026-01-15T10:00:00.0000000+00:00"
+          }
+        }
       },
       "ValueResourceOfBoostingConfigurationRequest": {
         "type": "object",
@@ -21641,7 +22019,13 @@
             "nullable": true
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API response for a single value."
+        "description": "A top-level object that encapsulates a Criteo API response for a single value.",
+        "example": {
+          "type": "BoostingConfigurationRequest",
+          "attributes": {
+            "boostingFactor": 1.23
+          }
+        }
       },
       "ValueResourceOfCreateProductFilterRequest": {
         "type": "object",
@@ -21654,7 +22038,13 @@
             "nullable": true
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API response for a single value."
+        "description": "A top-level object that encapsulates a Criteo API response for a single value.",
+        "example": {
+          "type": "CreateProductFilterRequest",
+          "attributes": {
+            "productSetId": "456"
+          }
+        }
       },
       "ValueResourceOfCreateProductSetRequest": {
         "type": "object",
@@ -21666,7 +22056,24 @@
             "type": "string"
           }
         },
-        "description": "A class that represents a ValueType in a guild compliant way"
+        "description": "A top-level object that encapsulates a Criteo API response for a single value.",
+        "example": {
+          "type": "CreateProductSetRequest",
+          "attributes": {
+            "datasetId": "123",
+            "name": "Running shoes",
+            "isDraft": true,
+            "rules": [
+              {
+                "operator": "IsIn",
+                "field": "Brand",
+                "values": [
+                  "Example Brand"
+                ]
+              }
+            ]
+          }
+        }
       },
       "ValueResourceOfExamAdAudienceSegmentLink": {
         "type": "object",
@@ -21705,7 +22112,13 @@
             "type": "string"
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API response for a single value"
+        "description": "A top-level object that encapsulates a Criteo API response for a single value.",
+        "example": {
+          "type": "PatchProductSetRequest",
+          "attributes": {
+            "name": "Updated running shoes"
+          }
+        }
       },
       "ValueResourceOfProductFilterConfig": {
         "type": "object",
@@ -21719,7 +22132,14 @@
           }
         },
         "description": "A top-level object that encapsulates a Criteo API response for a single value.",
-        "nullable": true
+        "nullable": true,
+        "example": {
+          "type": "ProductFilterConfig",
+          "attributes": {
+            "adId": "789",
+            "productSetId": "456"
+          }
+        }
       },
       "ValueResourceOutcomeOfBoostedAdProductSet": {
         "type": "object",
@@ -21744,7 +22164,20 @@
             "readOnly": true
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API response for a single value."
+        "description": "A top-level object that encapsulates a Criteo API response for a single value.",
+        "example": {
+          "data": {
+            "type": "BoostedAdProductSet",
+            "attributes": {
+              "adId": "789",
+              "productSetId": "456",
+              "boostingFactor": 1.23,
+              "modificationDate": "2026-01-15T10:00:00.0000000+00:00"
+            }
+          },
+          "warnings": [ ],
+          "errors": [ ]
+        }
       },
       "ValueResourceOutcomeOfExamAdAudienceSegmentLink": {
         "type": "object",
@@ -21794,11 +22227,25 @@
             "readOnly": true
           }
         },
-        "description": "A top-level object that encapsulates a Criteo API response for a single value."
+        "description": "A top-level object that encapsulates a Criteo API response for a single value.",
+        "example": {
+          "data": {
+            "type": "ProductFilterConfig",
+            "attributes": {
+              "adId": "789",
+              "productSetId": "456"
+            }
+          },
+          "warnings": [ ],
+          "errors": [ ]
+        }
       },
       "VastTagAttributes": {
         "type": "object",
         "properties": {
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
+          },
           "hasVpaid": {
             "type": "boolean",
             "description": "Whether the tag contains a VPAID unit (vpaid y/n). Derived from the tag. VPAID is a deprecated\r\ninteractivity standard; this flag is recorded for information but interactive playback is not guaranteed.",
@@ -21843,6 +22290,9 @@
         ],
         "type": "object",
         "properties": {
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
+          },
           "vastTagUrl": {
             "type": "string",
             "description": "The VAST tag URL (a hosted VAST XML endpoint). This is the only essential input for a VastTag creative.",
@@ -21863,6 +22313,9 @@
             "type": "number",
             "description": "The duration of the video in milliseconds, the video could be trimmed if it is longer than 30000 ms.",
             "format": "double"
+          },
+          "generationMethod": {
+            "$ref": "#/components/schemas/GenerationMethod"
           },
           "shape": {
             "enum": [
@@ -21898,11 +22351,11 @@
         },
         "description": "write model data for resources"
       },
-      "WriteModelPatchAdSetV26Q1": {
+      "WriteModelPatchAdSetV27Q1": {
         "type": "object",
         "properties": {
           "attributes": {
-            "$ref": "#/components/schemas/PatchAdSetV26Q1"
+            "$ref": "#/components/schemas/PatchAdSetV27Q1"
           },
           "id": {
             "type": "string",
@@ -21913,7 +22366,7 @@
             "type": "string",
             "description": "Canonical type name of the entity",
             "nullable": true,
-            "example": "PatchAdSetV26Q1"
+            "example": "PatchAdSetV27Q1"
           }
         },
         "description": "write model data for resources"
