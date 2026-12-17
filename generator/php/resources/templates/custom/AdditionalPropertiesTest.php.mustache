@@ -2,6 +2,7 @@
 namespace {{invokerPackage}};
 
 use {{invokerPackage}}\ObjectSerializer;
+use {{invokerPackage}}\Model\AdditionalPropertiesAllOfEmpty;
 use {{invokerPackage}}\Model\AdditionalPropertiesAnyType;
 use {{invokerPackage}}\Model\AdditionalPropertiesForbidden;
 use {{invokerPackage}}\Model\AdditionalPropertiesImplicit;
@@ -14,6 +15,7 @@ use PHPUnit\Framework\TestCase;
  * - AdditionalPropertiesImplicit: no keyword, so additional properties are allowed (OpenAPI's default).
  *   An explicit additionalProperties: true doesn't reach the specs, the aggregation of the contracts drops it.
  * - AdditionalPropertiesAnyType: additionalProperties: {}, allowed too.
+ * - AdditionalPropertiesAllOfEmpty: additionalProperties: { allOf: [ {} ] }, the same any type schema wrapped in an allOf.
  * - AdditionalPropertiesForbidden: additionalProperties: false.
  * - AdditionalPropertiesMaps: properties whose values are maps (additionalProperties set to a schema).
  * No path of the test-only spec uses these models, so these tests run offline.
@@ -30,6 +32,10 @@ class AdditionalPropertiesTest extends TestCase
     private const MAPS_JSON = '{"stringMap":{"a":"x","b":"y"},'
         . '"modelMap":{"first":{"value":1},"second":{"value":2,"extra":"kept"}},'
         . '"arrayMap":{"letters":["a","b"],"empty":[]}}';
+
+    // A plain JSON object as the value of an additional property, holding a nested object
+    private const WITH_PLAIN_OBJECT_JSON = '{"name":"known",'
+        . '"extraObject":{"key":"value","number":1,"nested":{"inner":"value"}}}';
 
     private static function fromJson(string $json, string $class)
     {
@@ -110,6 +116,28 @@ class AdditionalPropertiesTest extends TestCase
         $this->assertInstanceOf(AdditionalPropertiesImplicitNested::class, $model->getNested());
         $this->assertSame(1, $model->getNested()->getValue());
         $this->assertSame('kept', $model->getNested()->getAdditionalProperty('extra'));
+    }
+
+    public function testAllOfEmptyAdditionalPropertiesShouldKeepAPlainObject(): void
+    {
+        // Act
+        $model = self::fromJson(self::WITH_PLAIN_OBJECT_JSON, AdditionalPropertiesAllOfEmpty::class);
+
+        // Assert
+        $this->assertSame('known', $model->getName());
+        $this->assertSame(
+            ['key' => 'value', 'number' => 1, 'nested' => ['inner' => 'value']],
+            $model->getAdditionalProperty('extraObject')
+        );
+    }
+
+    public function testAllOfEmptyAdditionalPropertiesShouldSurviveARoundTrip(): void
+    {
+        // Act
+        $model = self::fromJson(self::WITH_PLAIN_OBJECT_JSON, AdditionalPropertiesAllOfEmpty::class);
+
+        // Assert
+        $this->assertSameJson(self::WITH_PLAIN_OBJECT_JSON, $model);
     }
 
     public function testForbiddenAdditionalPropertiesShouldBeDiscarded(): void

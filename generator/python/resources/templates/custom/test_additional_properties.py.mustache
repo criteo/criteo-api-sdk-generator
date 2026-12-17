@@ -5,6 +5,7 @@ import pytest
 from {{packageName}}.api_client import ApiClient
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.exceptions import ApiAttributeError
+from {{packageName}}.model.additional_properties_all_of_empty import AdditionalPropertiesAllOfEmpty
 from {{packageName}}.model.additional_properties_any_type import AdditionalPropertiesAnyType
 from {{packageName}}.model.additional_properties_forbidden import AdditionalPropertiesForbidden
 from {{packageName}}.model.additional_properties_implicit import AdditionalPropertiesImplicit
@@ -23,6 +24,12 @@ WITH_ADDITIONAL_PROPERTIES = {
     "extraList": [1, 2],
 }
 
+# A plain JSON object as the value of an additional property, holding a nested object
+WITH_PLAIN_OBJECT = {
+    "name": "known",
+    "extraObject": {"key": "value", "number": 1, "nested": {"inner": "value"}},
+}
+
 MAPS = {
     "stringMap": {"a": "x", "b": "y"},
     "modelMap": {"first": {"value": 1}, "second": {"value": 2, "extra": "kept"}},
@@ -36,6 +43,7 @@ class TestAdditionalProperties:
     - AdditionalPropertiesImplicit: no keyword, so additional properties are allowed (OpenAPI's default).
       An explicit additionalProperties: true doesn't reach the specs, the aggregation of the contracts drops it.
     - AdditionalPropertiesAnyType: additionalProperties: {}, allowed too.
+    - AdditionalPropertiesAllOfEmpty: additionalProperties: { allOf: [ {} ] }, the same any type schema wrapped in an allOf.
     - AdditionalPropertiesForbidden: additionalProperties: false, rejecting them is fine.
     - AdditionalPropertiesMaps: properties whose values are maps (additionalProperties set to a schema).
     No path of the test-only spec uses these models, so these tests run offline.
@@ -90,6 +98,21 @@ class TestAdditionalProperties:
         assert isinstance(model.nested, AdditionalPropertiesImplicitNested)
         assert model.nested.value == 1
         assert model.nested["extra"] == "kept"
+
+    def test_all_of_empty_additional_properties_should_keep_a_plain_object(self):
+        # Act
+        model = self.from_json(WITH_PLAIN_OBJECT, AdditionalPropertiesAllOfEmpty)
+
+        # Assert
+        assert model.name == "known"
+        assert model["extraObject"] == {"key": "value", "number": 1, "nested": {"inner": "value"}}
+
+    def test_all_of_empty_additional_properties_should_survive_a_round_trip(self):
+        # Act
+        model = self.from_json(WITH_PLAIN_OBJECT, AdditionalPropertiesAllOfEmpty)
+
+        # Assert
+        assert self.to_json(model) == WITH_PLAIN_OBJECT
 
     def test_forbidden_additional_properties_should_raise(self):
         # An error is the expected behavior when the model forbids additional properties
