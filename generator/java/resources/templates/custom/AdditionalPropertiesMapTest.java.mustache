@@ -1,0 +1,31 @@
+package {{invokerPackage}};
+
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import {{modelPackage}}.CommonProblem;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+public class AdditionalPropertiesMapTest {
+    @BeforeAll
+    public static void setUp() {
+        new JSON();
+    }
+
+    @Test
+    public void putSourceItemInitializesNullableMapOnFirstUse() throws Exception {
+        CommonProblem problem = new CommonProblem();
+        assertFalse(JsonParser.parseString(problem.toJson()).getAsJsonObject().has("source"));
+
+        problem.putSourceItem("pointer", "/data/attributes/configuration");
+        problem.putSourceItem("parameter", "configuration");
+
+        assertEquals(2, problem.getSource().size());
+        assertEquals("/data/attributes/configuration", problem.getSource().get("pointer"));
+        assertEquals("configuration", problem.getSource().get("parameter"));
+        assertEquals(problem.getSource(), CommonProblem.fromJson(problem.toJson()).getSource());
+    }
+}

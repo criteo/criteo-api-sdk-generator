@@ -199,6 +199,9 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     {{^required}}
     if (this.{{name}} == null) {
       this.{{name}} = {{{defaultValue}}};
+      if (this.{{name}} == null) {
+        this.{{name}} = new HashMap<>();
+      }
     }
     {{/required}}
     this.{{name}}.put(key, {{name}}Item);
