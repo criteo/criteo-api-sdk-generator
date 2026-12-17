@@ -14,6 +14,7 @@ import java.util.Map;
 
 import com.google.gson.JsonParser;
 
+import {{modelPackage}}.AdditionalPropertiesAllOfEmpty;
 import {{modelPackage}}.AdditionalPropertiesAnyType;
 import {{modelPackage}}.AdditionalPropertiesForbidden;
 import {{modelPackage}}.AdditionalPropertiesImplicit;
@@ -25,6 +26,7 @@ import {{modelPackage}}.AdditionalPropertiesMaps;
  * - AdditionalPropertiesImplicit: no keyword, so additional properties are allowed (OpenAPI's default).
  *   An explicit additionalProperties: true doesn't reach the specs, the aggregation of the contracts drops it.
  * - AdditionalPropertiesAnyType: additionalProperties: {}, allowed too.
+ * - AdditionalPropertiesAllOfEmpty: additionalProperties: { allOf: [ {} ] }, the same any type schema wrapped in an allOf.
  * - AdditionalPropertiesForbidden: additionalProperties: false, rejecting them is fine.
  * - AdditionalPropertiesMaps: properties whose values are maps (additionalProperties set to a schema).
  * No path of the test-only spec uses these models, so these tests run offline.
@@ -43,6 +45,10 @@ public class AdditionalPropertiesTests {
     private static final String MAPS_JSON = "{\"stringMap\":{\"a\":\"x\",\"b\":\"y\"},"
             + "\"modelMap\":{\"first\":{\"value\":1},\"second\":{\"value\":2,\"extra\":\"kept\"}},"
             + "\"arrayMap\":{\"letters\":[\"a\",\"b\"],\"empty\":[]}}";
+
+    // A plain JSON object as the value of an additional property, holding a nested object
+    private static final String WITH_PLAIN_OBJECT_JSON = "{\"name\":\"known\","
+            + "\"extraObject\":{\"key\":\"value\",\"number\":1,\"nested\":{\"inner\":\"value\"}}}";
 
     @BeforeAll
     public static void setUp() {
@@ -126,6 +132,28 @@ public class AdditionalPropertiesTests {
         // Assert
         assertEquals(1, model.getNested().getValue());
         assertEquals("kept", model.getNested().getAdditionalProperty("extra"));
+    }
+
+    @Test
+    public void testAllOfEmptyAdditionalPropertiesShouldKeepAPlainObject() throws IOException {
+        // Act
+        AdditionalPropertiesAllOfEmpty model = AdditionalPropertiesAllOfEmpty.fromJson(WITH_PLAIN_OBJECT_JSON);
+
+        // Assert
+        assertEquals("known", model.getName());
+        Map<?, ?> extraObject = (Map<?, ?>) model.getAdditionalProperty("extraObject");
+        assertEquals("value", extraObject.get("key"));
+        assertEquals(1, ((Number) extraObject.get("number")).intValue());
+        assertEquals(Collections.singletonMap("inner", "value"), extraObject.get("nested"));
+    }
+
+    @Test
+    public void testAllOfEmptyAdditionalPropertiesShouldSurviveARoundTrip() throws IOException {
+        // Act
+        AdditionalPropertiesAllOfEmpty model = AdditionalPropertiesAllOfEmpty.fromJson(WITH_PLAIN_OBJECT_JSON);
+
+        // Assert
+        assertSameJson(WITH_PLAIN_OBJECT_JSON, model.toJson());
     }
 
     @Test
