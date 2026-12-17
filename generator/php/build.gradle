@@ -23,6 +23,8 @@ specsWithOutputRoot.each { specFile, outputRoot, generatorConfigurationFileName 
             artifactVersion         : "${helper.artifactVersion}",
             invokerPackage          : "${helper.namespaceBase}",
             packageName             : "criteo-api-${helper.criteoService}-sdk",
+            // A schema without additionalProperties allows them (OpenAPI's default), as in the Java and Python SDKs
+            disallowAdditionalPropertiesIfNotPresent : 'false',
     ]
     )
     generateTask.configure {

@@ -1,0 +1,164 @@
+package {{invokerPackage}};
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.google.gson.JsonParser;
+
+import {{modelPackage}}.AdditionalPropertiesAnyType;
+import {{modelPackage}}.AdditionalPropertiesForbidden;
+import {{modelPackage}}.AdditionalPropertiesImplicit;
+import {{modelPackage}}.AdditionalPropertiesImplicitNested;
+import {{modelPackage}}.AdditionalPropertiesMaps;
+
+/**
+ * Tests of the additionalProperties cases found in the public specs:
+ * - AdditionalPropertiesImplicit: no keyword, so additional properties are allowed (OpenAPI's default).
+ *   An explicit additionalProperties: true doesn't reach the specs, the aggregation of the contracts drops it.
+ * - AdditionalPropertiesAnyType: additionalProperties: {}, allowed too.
+ * - AdditionalPropertiesForbidden: additionalProperties: false, rejecting them is fine.
+ * - AdditionalPropertiesMaps: properties whose values are maps (additionalProperties set to a schema).
+ * No path of the test-only spec uses these models, so these tests run offline.
+ *
+ * When additional properties are allowed, the SDK must keep them: neither fail nor drop them.
+ */
+public class AdditionalPropertiesTests {
+    // A response holding, beside the declared "name", properties the model doesn't declare:
+    // the API may add such properties to a response at any time when the model allows additional properties.
+    private static final String WITH_ADDITIONAL_PROPERTIES_JSON = "{\"name\":\"known\",\"extraString\":\"value\",\"extraNumber\":42,"
+            + "\"extraBoolean\":true,\"extraObject\":{\"key\":\"value\"},\"extraList\":[1,2],\"extraNull\":null}";
+
+    // Gson leaves out null values when serializing, the declared properties as well as the additional ones
+    private static final String WITH_ADDITIONAL_PROPERTIES_SERIALIZED_JSON = WITH_ADDITIONAL_PROPERTIES_JSON.replace(",\"extraNull\":null", "");
+
+    private static final String MAPS_JSON = "{\"stringMap\":{\"a\":\"x\",\"b\":\"y\"},"
+            + "\"modelMap\":{\"first\":{\"value\":1},\"second\":{\"value\":2,\"extra\":\"kept\"}},"
+            + "\"arrayMap\":{\"letters\":[\"a\",\"b\"],\"empty\":[]}}";
+
+    @BeforeAll
+    public static void setUp() {
+        // The JSON constructor sets the static Gson instance used by fromJson and toJson
+        new JSON();
+    }
+
+    private static void assertSameJson(String expected, String actual) {
+        assertEquals(JsonParser.parseString(expected), JsonParser.parseString(actual));
+    }
+
+    private static void assertAdditionalProperties(Map<String, Object> additionalProperties) {
+        assertEquals("value", additionalProperties.get("extraString"));
+        assertEquals(42, ((Number) additionalProperties.get("extraNumber")).intValue());
+        assertEquals(true, additionalProperties.get("extraBoolean"));
+        assertEquals(Collections.singletonMap("key", "value"), additionalProperties.get("extraObject"));
+        assertEquals(2, ((List<?>) additionalProperties.get("extraList")).size());
+        assertTrue(additionalProperties.containsKey("extraNull"));
+        assertNull(additionalProperties.get("extraNull"));
+    }
+
+    @Test
+    public void testImplicitAdditionalPropertiesShouldBeKeptWhenDeserializing() throws IOException {
+        // Act
+        AdditionalPropertiesImplicit model = AdditionalPropertiesImplicit.fromJson(WITH_ADDITIONAL_PROPERTIES_JSON);
+
+        // Assert
+        assertEquals("known", model.getName());
+        assertAdditionalProperties(model.getAdditionalProperties());
+    }
+
+    @Test
+    public void testAnyTypeAdditionalPropertiesShouldBeKeptWhenDeserializing() throws IOException {
+        // Act
+        AdditionalPropertiesAnyType model = AdditionalPropertiesAnyType.fromJson(WITH_ADDITIONAL_PROPERTIES_JSON);
+
+        // Assert
+        assertEquals("known", model.getName());
+        assertAdditionalProperties(model.getAdditionalProperties());
+    }
+
+    @Test
+    public void testImplicitAdditionalPropertiesShouldSurviveARoundTrip() throws IOException {
+        // Act
+        AdditionalPropertiesImplicit model = AdditionalPropertiesImplicit.fromJson(WITH_ADDITIONAL_PROPERTIES_JSON);
+
+        // Assert
+        assertSameJson(WITH_ADDITIONAL_PROPERTIES_SERIALIZED_JSON, model.toJson());
+    }
+
+    @Test
+    public void testAnyTypeAdditionalPropertiesShouldSurviveARoundTrip() throws IOException {
+        // Act
+        AdditionalPropertiesAnyType model = AdditionalPropertiesAnyType.fromJson(WITH_ADDITIONAL_PROPERTIES_JSON);
+
+        // Assert
+        assertSameJson(WITH_ADDITIONAL_PROPERTIES_SERIALIZED_JSON, model.toJson());
+    }
+
+    @Test
+    public void testAdditionalPropertiesSetByTheCallerShouldBeSerialized() {
+        // Arrange
+        AdditionalPropertiesImplicit implicit = new AdditionalPropertiesImplicit().name("known");
+        implicit.putAdditionalProperty("extraString", "value");
+        implicit.putAdditionalProperty("extraList", Arrays.asList("a", "b"));
+        AdditionalPropertiesAnyType anyType = new AdditionalPropertiesAnyType().name("known");
+        anyType.putAdditionalProperty("extraString", "value");
+        anyType.putAdditionalProperty("extraList", Arrays.asList("a", "b"));
+
+        // Act & Assert
+        String expected = "{\"name\":\"known\",\"extraString\":\"value\",\"extraList\":[\"a\",\"b\"]}";
+        assertSameJson(expected, implicit.toJson());
+        assertSameJson(expected, anyType.toJson());
+    }
+
+    @Test
+    public void testImplicitAdditionalPropertiesShouldBeKeptInANestedModel() throws IOException {
+        // Act
+        AdditionalPropertiesImplicit model = AdditionalPropertiesImplicit.fromJson("{\"name\":\"known\",\"nested\":{\"value\":1,\"extra\":\"kept\"}}");
+
+        // Assert
+        assertEquals(1, model.getNested().getValue());
+        assertEquals("kept", model.getNested().getAdditionalProperty("extra"));
+    }
+
+    @Test
+    public void testForbiddenAdditionalPropertiesShouldThrow() {
+        // An error is the expected behavior when the model forbids additional properties
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> AdditionalPropertiesForbidden.fromJson(WITH_ADDITIONAL_PROPERTIES_JSON));
+        assertTrue(exception.getMessage().contains("extraString"));
+    }
+
+    @Test
+    public void testMapsShouldBeDeserialized() throws IOException {
+        // Act
+        AdditionalPropertiesMaps model = AdditionalPropertiesMaps.fromJson(MAPS_JSON);
+
+        // Assert
+        Map<String, String> expectedStringMap = new HashMap<>();
+        expectedStringMap.put("a", "x");
+        expectedStringMap.put("b", "y");
+        assertEquals(expectedStringMap, model.getStringMap());
+        AdditionalPropertiesImplicitNested first = model.getModelMap().get("first");
+        assertEquals(1, first.getValue());
+        assertEquals("kept", model.getModelMap().get("second").getAdditionalProperty("extra"));
+        assertEquals(Arrays.asList("a", "b"), model.getArrayMap().get("letters"));
+        assertEquals(Collections.emptyList(), model.getArrayMap().get("empty"));
+    }
+
+    @Test
+    public void testMapsShouldSurviveARoundTrip() throws IOException {
+        // Act
+        AdditionalPropertiesMaps model = AdditionalPropertiesMaps.fromJson(MAPS_JSON);
+
+        // Assert
+        assertSameJson(MAPS_JSON, model.toJson());
+    }
+}

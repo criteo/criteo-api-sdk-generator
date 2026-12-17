@@ -1,0 +1,123 @@
+import json
+
+import pytest
+
+from {{packageName}}.api_client import ApiClient
+from {{packageName}}.configuration import Configuration
+from {{packageName}}.exceptions import ApiAttributeError
+from {{packageName}}.model.additional_properties_any_type import AdditionalPropertiesAnyType
+from {{packageName}}.model.additional_properties_forbidden import AdditionalPropertiesForbidden
+from {{packageName}}.model.additional_properties_implicit import AdditionalPropertiesImplicit
+from {{packageName}}.model.additional_properties_implicit_nested import AdditionalPropertiesImplicitNested
+from {{packageName}}.model.additional_properties_maps import AdditionalPropertiesMaps
+from {{packageName}}.model_utils import validate_and_convert_types
+
+
+# A response holding, beside the declared "name", properties the model doesn't declare:
+# the API may add such properties to a response at any time when the model allows additional properties.
+WITH_ADDITIONAL_PROPERTIES = {
+    "name": "known",
+    "extraString": "value",
+    "extraNumber": 42,
+    "extraObject": {"key": "value"},
+    "extraList": [1, 2],
+}
+
+MAPS = {
+    "stringMap": {"a": "x", "b": "y"},
+    "modelMap": {"first": {"value": 1}, "second": {"value": 2, "extra": "kept"}},
+    "arrayMap": {"letters": ["a", "b"], "empty": []},
+}
+
+
+class TestAdditionalProperties:
+    """
+    Tests of the additionalProperties cases found in the public specs:
+    - AdditionalPropertiesImplicit: no keyword, so additional properties are allowed (OpenAPI's default).
+      An explicit additionalProperties: true doesn't reach the specs, the aggregation of the contracts drops it.
+    - AdditionalPropertiesAnyType: additionalProperties: {}, allowed too.
+    - AdditionalPropertiesForbidden: additionalProperties: false, rejecting them is fine.
+    - AdditionalPropertiesMaps: properties whose values are maps (additionalProperties set to a schema).
+    No path of the test-only spec uses these models, so these tests run offline.
+
+    When additional properties are allowed, the SDK must keep them: neither fail nor drop them.
+    """
+
+    @staticmethod
+    def from_json(data, model_class, configuration=None):
+        # What ApiClient.deserialize does with the JSON of a response
+        return validate_and_convert_types(json.loads(json.dumps(data)), (model_class,), ["received_data"], True, True,
+                                          configuration=configuration or Configuration())
+
+    @staticmethod
+    def to_json(model):
+        # What ApiClient does with the body of a request
+        return ApiClient.sanitize_for_serialization(model)
+
+    @pytest.mark.parametrize("model_class", [AdditionalPropertiesImplicit, AdditionalPropertiesAnyType])
+    def test_allowed_additional_properties_should_be_kept_when_deserializing(self, model_class):
+        # Act
+        model = self.from_json(WITH_ADDITIONAL_PROPERTIES, model_class)
+
+        # Assert
+        assert model.name == "known"
+        assert model["extraString"] == "value"
+        assert model["extraNumber"] == 42
+        assert model["extraObject"] == {"key": "value"}
+        assert model["extraList"] == [1, 2]
+
+    @pytest.mark.parametrize("model_class", [AdditionalPropertiesImplicit, AdditionalPropertiesAnyType])
+    def test_allowed_additional_properties_should_survive_a_round_trip(self, model_class):
+        # Act
+        model = self.from_json(WITH_ADDITIONAL_PROPERTIES, model_class)
+
+        # Assert
+        assert self.to_json(model) == WITH_ADDITIONAL_PROPERTIES
+
+    @pytest.mark.parametrize("model_class", [AdditionalPropertiesImplicit, AdditionalPropertiesAnyType])
+    def test_allowed_additional_properties_should_be_serialized_when_set_by_the_caller(self, model_class):
+        # Arrange
+        model = model_class(name="known", extraString="value")
+
+        # Act & Assert
+        assert self.to_json(model) == {"name": "known", "extraString": "value"}
+
+    def test_allowed_additional_properties_should_be_kept_in_a_nested_model(self):
+        # Act
+        model = self.from_json({"name": "known", "nested": {"value": 1, "extra": "kept"}}, AdditionalPropertiesImplicit)
+
+        # Assert
+        assert isinstance(model.nested, AdditionalPropertiesImplicitNested)
+        assert model.nested.value == 1
+        assert model.nested["extra"] == "kept"
+
+    def test_forbidden_additional_properties_should_raise(self):
+        # An error is the expected behavior when the model forbids additional properties
+        with pytest.raises(ApiAttributeError, match="extraString"):
+            self.from_json(WITH_ADDITIONAL_PROPERTIES, AdditionalPropertiesForbidden)
+
+    def test_forbidden_additional_properties_should_be_discarded_when_configured(self):
+        # Act
+        model = self.from_json(WITH_ADDITIONAL_PROPERTIES, AdditionalPropertiesForbidden,
+                               Configuration(discard_unknown_keys=True))
+
+        # Assert
+        assert self.to_json(model) == {"name": "known"}
+
+    def test_maps_should_be_deserialized(self):
+        # Act
+        model = self.from_json(MAPS, AdditionalPropertiesMaps)
+
+        # Assert
+        assert model.string_map == {"a": "x", "b": "y"}
+        assert isinstance(model.model_map["first"], AdditionalPropertiesImplicitNested)
+        assert model.model_map["first"].value == 1
+        assert model.model_map["second"]["extra"] == "kept"
+        assert model.array_map == {"letters": ["a", "b"], "empty": []}
+
+    def test_maps_should_survive_a_round_trip(self):
+        # Act
+        model = self.from_json(MAPS, AdditionalPropertiesMaps)
+
+        # Assert
+        assert self.to_json(model) == MAPS

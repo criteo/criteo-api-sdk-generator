@@ -500,6 +500,86 @@
         ],
         "type": "string",
         "description": "Discriminator values of RefEnumBaseType."
+      },
+      "AdditionalPropertiesImplicit": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "nested": {
+            "$ref": "#/components/schemas/AdditionalPropertiesImplicitNested"
+          }
+        },
+        "description": "No additionalProperties keyword, so OpenAPI's default (true) applies: most models of the public specs. The aggregation of the contracts drops an explicit additionalProperties: true, so this also covers that case."
+      },
+      "AdditionalPropertiesImplicitNested": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "description": "Model nested in AdditionalPropertiesImplicit, without additionalProperties keyword either."
+      },
+      "AdditionalPropertiesAnyType": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": { },
+        "description": "additionalProperties: {} (any type), as RmcaCommonProblem in the Retail Media specs."
+      },
+      "AdditionalPropertiesForbidden": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "additionalProperties: false, as many models of the public specs."
+      },
+      "AdditionalPropertiesMaps": {
+        "type": "object",
+        "properties": {
+          "stringMap": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true,
+            "description": "As CommonProblem.source in the public specs."
+          },
+          "modelMap": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AdditionalPropertiesImplicitNested"
+            },
+            "nullable": true,
+            "description": "As KeywordsModel.keywords in the Retail Media specs."
+          },
+          "arrayMap": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "nullable": true,
+            "description": "As Product.filters in the experimental specs."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Properties whose values are maps (additionalProperties set to a schema), in a model with additionalProperties: false, as KeywordsModel in the Retail Media specs."
       }
     },
     "securitySchemes": {
